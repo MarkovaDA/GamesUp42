@@ -10,13 +10,16 @@ export const spaceShipView = {
   distance: 7,
   offsetX: -0.72,
   offsetY: -0.68,
+  limit: 0.86,
 };
 
 export const spaceShipControl = {
-  speed: 0.65,
+  speed: 1.2,
   targetX: sunView.offsetX * 0.64,
   targetY: sunView.offsetY * 0.55,
   targetDistance: 15,
+  hold: 0.84,
+  passAlong: 0.55,
 };
 
 export const spaceShipTransform = {

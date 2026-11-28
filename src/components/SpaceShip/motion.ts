@@ -2,40 +2,45 @@ import { spaceShipControl } from '@/components/SpaceShip/constants';
 
 export const shipMotion = {
   duration: 2.6,
-  acceleration: 4.5,
+  acceleration: 0.4,
   deceleration: 2.6,
-  cruise: 0.18,
-  arrowSpeed: 1,
-  arrowAcceleration: 0.8,
-  boost: 2.4,
-  boostAcceleration: 1.1,
+  run: 3.2,
+  shipRun: 5.3,
+  arrowSpeed: 3.4,
+  arrowAcceleration: 2.2,
+  arrowKick: 0.15,
+  arrowLead: 0.16,
+  arrowClose: 0.6,
+  arrowGrow: 0.35,
   cameraTravel: 30,
-  starLag: 22,
+  starFlow: 42,
+  starBoost: 2.6,
   starScale: 0.55,
-  sunMeet: 2.4,
-  sunNear: 22,
-  sunCenter: 0.55,
+  sunNear: 20,
 };
 
 const forward = {
-  playing: false,
   holding: false,
-  boosted: false,
   progress: 0,
-  velocity: shipMotion.cruise,
+  velocity: 0.8,
+  thrust: 0,
 };
 
 export function forwardProgress() {
   return forward.progress;
 }
 
-export function launchForward() {
-  forward.boosted = true;
+export function forwardVelocity() {
+  return forward.velocity;
+}
+
+export function forwardThrust() {
+  return forward.thrust;
 }
 
 export function startForward() {
-  forward.playing = false;
   forward.holding = true;
+  forward.velocity = Math.max(forward.velocity, shipMotion.arrowSpeed * shipMotion.arrowKick);
 }
 
 export function stopForward() {
@@ -45,23 +50,20 @@ export function stopForward() {
 export function advanceForward(delta: number) {
   const step = Math.min(delta, 0.1);
 
-  const active = forward.holding || forward.playing;
-  const targetVelocity = Math.max(
-    forward.boosted ? shipMotion.boost : 0,
-    active ? shipMotion.arrowSpeed : shipMotion.cruise,
-  );
+  const accelerating = forward.holding;
+  const cap = accelerating ? shipMotion.arrowSpeed : shipMotion.run;
+  const acceleration = accelerating ? shipMotion.arrowAcceleration : shipMotion.acceleration;
 
-  const acceleration = forward.boosted
-    ? shipMotion.boostAcceleration
-    : forward.holding
-      ? shipMotion.arrowAcceleration
-      : shipMotion.acceleration;
-
-  if (forward.velocity < targetVelocity) {
-    forward.velocity = Math.min(targetVelocity, forward.velocity + acceleration * step);
-  } else if (forward.velocity > targetVelocity) {
-    forward.velocity = Math.max(targetVelocity, forward.velocity - shipMotion.deceleration * step);
+  if (forward.velocity < cap) {
+    forward.velocity = Math.min(cap, forward.velocity + acceleration * step);
+  } else if (forward.velocity > cap) {
+    forward.velocity = Math.max(cap, forward.velocity - shipMotion.deceleration * step);
   }
+
+  const surging = accelerating;
+  const thrustTarget = surging ? 1 : 0;
+  const thrustBlend = 1 - Math.exp(-(surging ? 2.2 : 2.4) * step);
+  forward.thrust += (thrustTarget - forward.thrust) * thrustBlend;
 
   if (forward.velocity <= 0) {
     return;

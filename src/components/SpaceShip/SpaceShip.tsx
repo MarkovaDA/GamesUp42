@@ -1,10 +1,10 @@
 import { useFrame, useLoader } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Box3, Vector3, type Group } from 'three';
+import { Box3, Mesh, Vector3, type Group } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { sceneCamera } from '@/components/Scene/constants';
 import { spaceShipAppear, spaceShipControl, spaceShipTransform, spaceShipView } from '@/components/SpaceShip/constants';
-import { advanceForward, forwardProgress, shipMotion, startForward, stopForward } from '@/components/SpaceShip/motion';
+import { advanceForward, forwardProgress, forwardThrust, shipMotion, startForward, stopForward } from '@/components/SpaceShip/motion';
 import shipModelUrl from '@/components/SpaceShip/model/spaceship.glb?url';
 import { placeInCameraView } from '@/utils/view';
 
@@ -13,17 +13,27 @@ const courseX = spaceShipControl.targetX - spaceShipView.offsetX;
 const courseY = spaceShipControl.targetY - spaceShipView.offsetY;
 const flightAngle = Math.atan2(courseY, courseX);
 
+function inView(offset: number) {
+  return Math.min(spaceShipView.limit, Math.max(-spaceShipView.limit, offset));
+}
+
 type HullKey = 'up' | 'down' | 'left' | 'right';
 
 function hullKey(event: KeyboardEvent): HullKey | null {
-  switch (event.code) {
+  const code = event.code || event.key;
+
+  switch (code) {
     case 'ArrowUp':
+    case 'Up':
       return 'up';
     case 'ArrowDown':
+    case 'Down':
       return 'down';
     case 'ArrowLeft':
+    case 'Left':
       return 'left';
     case 'ArrowRight':
+    case 'Right':
       return 'right';
     default:
       return null;
@@ -48,9 +58,10 @@ function isEditableTarget(target: EventTarget | null) {
 }
 
 /**
- * Near parallax layer. Holding ArrowUp raises speed smoothly along the same course.
+ * Near parallax layer. The hull accelerates to its forward point inside the frame and holds that nose.
+ * Holding ArrowUp pushes it farther along the course, closer to the camera, and speeds the stars.
  * With Shift held, the arrows pitch and bank the hull, then ease back on release.
- * Ближний слой параллакса. Удержание стрелки вверх плавно повышает скорость по той же траектории. С зажатым Shift стрелки поворачивают корпус.
+ * Ближний слой параллакса. Корабль разгоняется до передней точки внутри кадра и держит нос по курсу. Стрелка вверх толкает его дальше по курсу, ближе к камере, и ускоряет звёзды. С зажатым Shift стрелки поворачивают корпус.
  */
 export function SpaceShip() {
   const gltf = useLoader(GLTFLoader, shipModelUrl);
@@ -59,6 +70,20 @@ export function SpaceShip() {
     const center = new Box3().setFromObject(clone).getCenter(new Vector3());
 
     clone.position.sub(center);
+    clone.traverse((node) => {
+      if (!(node instanceof Mesh)) {
+        return;
+      }
+
+      node.renderOrder = 10;
+      const materials = Array.isArray(node.material) ? node.material : [node.material];
+
+      for (const material of materials) {
+        material.transparent = true;
+        material.depthWrite = true;
+        material.opacity = 1;
+      }
+    });
     return clone;
   }, [gltf.scene]);
   const groupRef = useRef<Group>(null);
@@ -153,15 +178,13 @@ export function SpaceShip() {
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
-    window.addEventListener('blur', releaseControls);
+    window.addEventListener('keydown', handleKeyDown, true);
+    window.addEventListener('keyup', handleKeyUp, true);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
-      window.removeEventListener('blur', releaseControls);
+      window.removeEventListener('keydown', handleKeyDown, true);
+      window.removeEventListener('keyup', handleKeyUp, true);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       releaseControls();
     };
@@ -170,6 +193,7 @@ export function SpaceShip() {
   useFrame(({ camera, size }, delta) => {
     advanceForward(delta);
     camera.getWorldDirection(forward);
+
     camera.position.copy(origin).addScaledVector(forward, forwardProgress() * shipMotion.cameraTravel);
 
     if (!groupRef.current) {
@@ -184,7 +208,15 @@ export function SpaceShip() {
 
     const appear = elapsed.current / spaceShipAppear.duration;
     const eased = 1 - (1 - appear) ** 3;
-    const flown = forwardProgress();
+    const thrust = forwardThrust();
+    const arrowing = hullHeld.current.up && !shiftHeld.current ? 1 : 0;
+    const boost = Math.max(thrust, arrowing);
+    const run = Math.min(1, forwardProgress() / shipMotion.shipRun);
+    const coast = Math.min(
+      spaceShipControl.hold,
+      spaceShipControl.hold * (0.12 + 0.3 * run + 0.58 * run * run),
+    );
+    const surge = shipMotion.arrowLead * boost;
     const attitude = shiftHeld.current;
     const pitchSteer = attitude ? Number(hullHeld.current.down) - Number(hullHeld.current.up) : 0;
     const bankSteer = attitude ? Number(hullHeld.current.left) - Number(hullHeld.current.right) : 0;
@@ -199,9 +231,19 @@ export function SpaceShip() {
       groupRef.current.position,
       camera,
       size,
-      spaceShipView.distance + (spaceShipControl.targetDistance - spaceShipView.distance) * flown,
-      spaceShipView.offsetX + courseX * flown + spaceShipAppear.offsetX * (1 - eased),
-      spaceShipView.offsetY + courseY * flown + spaceShipAppear.offsetY * (1 - eased),
+      spaceShipView.distance +
+        (spaceShipControl.targetDistance - spaceShipView.distance) * coast -
+        boost * shipMotion.arrowClose,
+      inView(
+        spaceShipView.offsetX +
+          courseX * (coast + surge) +
+          spaceShipAppear.offsetX * (1 - eased),
+      ),
+      inView(
+        spaceShipView.offsetY +
+          courseY * (coast + surge) +
+          spaceShipAppear.offsetY * (1 - eased),
+      ),
       { forward, right, up },
     );
 
@@ -211,14 +253,16 @@ export function SpaceShip() {
       -flightAngle + spaceShipTransform.noseDrop,
     );
     attitudeRef.current?.rotation.set(bank.current, 0, pitch.current);
-    groupRef.current.scale.setScalar(spaceShipTransform.scale * eased);
+    groupRef.current.scale.setScalar(
+      spaceShipTransform.scale * eased * (1 + boost * shipMotion.arrowGrow),
+    );
   }, -1);
 
   return (
     <>
       <ambientLight intensity={0.7} />
       <directionalLight position={[4, 6, 8]} intensity={2.2} />
-      <group ref={groupRef} scale={0}>
+      <group ref={groupRef} renderOrder={5} scale={0}>
         <group ref={attitudeRef}>
           <primitive object={model} />
         </group>

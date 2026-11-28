@@ -18,9 +18,15 @@ import {
   sunSpriteMaterial,
   sunView,
 } from '@/components/SunPlanet/materials';
+import { spaceShipControl, spaceShipView } from '@/components/SpaceShip/constants';
 import { forwardProgress, shipMotion } from '@/components/SpaceShip/motion';
 import { SUN_SPIN } from '@/constants/sun';
 import { placeInCameraView } from '@/utils/view';
+
+const courseX = spaceShipControl.targetX - spaceShipView.offsetX;
+const courseY = spaceShipControl.targetY - spaceShipView.offsetY;
+const planetX = spaceShipView.offsetX + courseX * spaceShipControl.passAlong;
+const planetY = spaceShipView.offsetY + courseY * spaceShipControl.passAlong;
 
 function prepareSunTexture(texture: Texture) {
   texture.colorSpace = SRGBColorSpace;
@@ -28,8 +34,8 @@ function prepareSunTexture(texture: Texture) {
 }
 
 /**
- * Distant sun in the upper-right. While the ship flies, the sun comes toward the camera and settles in front of it.
- * Далёкое солнце в правом верхнем углу. Пока корабль летит, солнце идёт навстречу и останавливается перед камерой.
+ * Distant sun on the ship's course. The hull flies straight through it and is not pushed aside.
+ * Далёкое солнце на курсе корабля. Корабль летит сквозь него по прямой и не отталкивается.
  */
 export function SunPlanet() {
   const loadedTexture = useLoader(TextureLoader, '/sun.png?v=2');
@@ -46,16 +52,17 @@ export function SunPlanet() {
       return;
     }
     
-    const meet = 1 - Math.exp(-forwardProgress() * shipMotion.sunMeet);
-    const pull = meet * shipMotion.sunCenter;
+    const flown = forwardProgress();
+    const run = Math.min(1, flown / shipMotion.shipRun);
+    const close = Math.min(1, run * 1.45);
 
     placeInCameraView(
       groupRef.current.position,
       camera,
       size,
-      sunView.distance + (shipMotion.sunNear - sunView.distance) * meet,
-      sunView.offsetX * (1 - pull),
-      sunView.offsetY * (1 - pull),
+      sunView.distance + (shipMotion.sunNear - sunView.distance) * close,
+      sunView.offsetX + (planetX - sunView.offsetX) * close,
+      sunView.offsetY + (planetY - sunView.offsetY) * close,
       {
         forward,
         right,
