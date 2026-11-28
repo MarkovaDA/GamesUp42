@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry } from 'three';
 import { BAND_FRACTION, BAND_SPREAD, BAND_TILT, STAR_PALETTE } from '@/constants/starfield';
 
 // вынести в отдельный сервис 
-export function createStarfieldGeometry(count = 14000, radius = 90) {
+export function createStarfieldGeometry(count = 14000, radius = 90, sizeScale = 1) {
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
@@ -19,7 +19,7 @@ export function createStarfieldGeometry(count = 14000, radius = 90) {
     colors[i * 3] = color.r;
     colors[i * 3 + 1] = color.g;
     colors[i * 3 + 2] = color.b;
-    sizes[i] = starSize() * pixelRatio;
+    sizes[i] = starSize() * sizeScale * pixelRatio;
   }
 
   const geometry = new BufferGeometry();

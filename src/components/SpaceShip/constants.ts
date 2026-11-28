@@ -2,14 +2,14 @@ import { sunView } from '@/components/SunPlanet/materials';
 
 export const spaceShipAppear = {
   duration: 1.4,
-  offsetX: -0.4,
-  offsetY: -0.35,
+  offsetX: 0,
+  offsetY: 0,
 };
 
 export const spaceShipView = {
   distance: 7,
-  offsetX: -0.72,
-  offsetY: -0.68,
+  offsetX: 0,
+  offsetY: -0.32,
   limit: 0.86,
 };
 
@@ -22,12 +22,18 @@ export const spaceShipControl = {
   passAlong: 0.55,
 };
 
+export const spaceShipCourse = {
+  x: spaceShipControl.targetX - spaceShipView.offsetX,
+  y: spaceShipControl.targetY - spaceShipView.offsetY,
+};
+
 export const spaceShipTransform = {
-  rotation: [0, 0.9 + Math.PI, 0] as [number, number, number],
-  noseDrop: 0.28,
-  pitch: Math.PI * 2,
-  bank: 0.55,
-  pitchResponse: 2.2,
+  rotation: [0, -Math.PI / 2, 0] as [number, number, number],
+  noseDrop: 0,
+  pitch: 0.7,
+  yaw: 0.6,
+  bank: 0.5,
+  pitchResponse: 8,
   bankResponse: 8,
-  scale: 0.07,
+  scale: 0.28,
 };

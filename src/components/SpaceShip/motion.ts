@@ -4,7 +4,7 @@ export const shipMotion = {
   duration: 2.6,
   acceleration: 0.4,
   deceleration: 2.6,
-  run: 3.2,
+  run: 0.05,
   shipRun: 5.3,
   arrowSpeed: 3.4,
   arrowAcceleration: 2.2,
@@ -12,22 +12,56 @@ export const shipMotion = {
   arrowLead: 0.16,
   arrowClose: 0.6,
   arrowGrow: 0.35,
-  cameraTravel: 30,
+  moveRate: 8,
+  flightCycle: 9,
   starFlow: 42,
   starBoost: 2.6,
   starScale: 0.55,
-  sunNear: 20,
+  sunNear: 13,
+  sunBoost: 4,
 };
 
 const forward = {
   holding: false,
-  progress: 0,
-  velocity: 0.8,
+  progress: shipMotion.flightCycle * 0.2,
+  velocity: shipMotion.run,
   thrust: 0,
 };
 
+const heading = { x: 0, y: 0, z: -1 };
+
+export function flightHeading() {
+  return heading;
+}
+
+export function setFlightHeading(x: number, y: number, z: number) {
+  heading.x = x;
+  heading.y = y;
+  heading.z = z;
+}
+
+export function accelerate(active: boolean) {
+  if (active) {
+    startForward();
+    return;
+  }
+
+  stopForward();
+}
+
+/** Steps the flight along the current heading. Acceleration raises this same speed. */
+export function move(delta: number) {
+  advanceForward(delta);
+}
+
 export function forwardProgress() {
   return forward.progress;
+}
+
+/** 0 at the near end of the course, 1 at the far end, then the pass starts over. */
+export function forwardPhase() {
+  const cycle = shipMotion.flightCycle;
+  return (forward.progress % cycle) / cycle;
 }
 
 export function forwardVelocity() {

@@ -1,37 +1,81 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
-import { type Points } from 'three';
-import { forwardThrust, forwardVelocity, shipMotion } from '@/components/SpaceShip/motion';
-import { starFieldMaterial, starFieldSpin, starFieldUniforms } from '@/components/StarPath/materials';
+import { Vector3, type Points, type ShaderMaterial } from 'three';
+import { flightHeading, forwardThrust, forwardVelocity, shipMotion } from '@/components/SpaceShip/motion';
+import { starLayers, type StarLayerSpec } from '@/components/StarPath/layers';
+import { createStarFieldMaterial } from '@/components/StarPath/materials';
+import { parallaxEnabled } from '@/constants/parallax';
 import { createStarfieldGeometry } from '@/utils/starfield';
 
-/**
- * Far parallax layer. The star field stays around the camera and scrolls forever.
- * Дальний слой параллакса. Звёзды остаются вокруг камеры и прокручиваются без конца.
- */
-export function StarPath() {
-  const pointsRef = useRef<Points>(null);
+function wrap(value: number, span: number) {
+  const next = value % span;
+  return next < 0 ? next + span : next;
+}
 
-  const geometry = useMemo(() => createStarfieldGeometry(), []);
+type StarLayerProps = {
+  layer: StarLayerSpec;
+};
+
+function StarLayer({ layer }: StarLayerProps) {
+  const pointsRef = useRef<Points>(null);
+  const materialRef = useRef<ShaderMaterial>(null);
+  const geometry = useMemo(
+    () => createStarfieldGeometry(layer.count, layer.radius, layer.size),
+    [layer],
+  );
+  const material = useMemo(
+    () =>
+      createStarFieldMaterial({
+        uOffset: { value: new Vector3() },
+        uSpan: { value: layer.radius * 2 },
+        uBrightness: { value: layer.brightness },
+      }),
+    [layer],
+  );
 
   useFrame(({ camera, clock }, delta) => {
+    const offset = materialRef.current?.uniforms.uOffset?.value as Vector3 | undefined;
+    const span = materialRef.current?.uniforms.uSpan?.value as number | undefined;
+
+    if (offset && span) {
+      const step = Math.min(delta, 0.1);
+      const thrust = forwardThrust();
+      const velocity = forwardVelocity();
+      const layerSpeed = parallaxEnabled ? layer.speed : 1;
+      const flow =
+        shipMotion.starFlow * layerSpeed * velocity * (1 + thrust * shipMotion.starBoost) * step;
+      const course = flightHeading();
+
+      offset.x = wrap(offset.x - course.x * flow, span);
+      offset.y = wrap(offset.y - course.y * flow, span);
+      offset.z = wrap(offset.z - course.z * flow, span);
+    }
+
     if (!pointsRef.current) {
       return;
     }
 
-    const thrust = forwardThrust();
-    const step = Math.min(delta, 0.1);
-
-    starFieldUniforms.uFly.value +=
-      shipMotion.starFlow * forwardVelocity() * (1 + thrust * shipMotion.starBoost) * step;
     pointsRef.current.position.copy(camera.position);
-    pointsRef.current.scale.setScalar(1 + thrust * shipMotion.starScale * 0.2);
-    pointsRef.current.rotation.y = clock.elapsedTime * starFieldSpin;
+    pointsRef.current.rotation.y = parallaxEnabled ? clock.elapsedTime * layer.spin : 0;
   });
 
   return (
-    <points ref={pointsRef} geometry={geometry}>
-      <shaderMaterial {...starFieldMaterial} />
+    <points ref={pointsRef} geometry={geometry} renderOrder={0}>
+      <shaderMaterial ref={materialRef} {...material} />
     </points>
+  );
+}
+
+/**
+ * Far parallax layers. Each shell scrolls forever, and nearer shells move faster.
+ * Дальние слои параллакса. Каждый слой идёт без конца, ближние быстрее дальних.
+ */
+export function StarPath() {
+  return (
+    <>
+      {starLayers.map((layer) => (
+        <StarLayer key={layer.radius} layer={layer} />
+      ))}
+    </>
   );
 }

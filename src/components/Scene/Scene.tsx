@@ -8,21 +8,13 @@ import { StarPath } from '@/components/StarPath/StarPath';
 import { SunPlanet } from '@/components/SunPlanet/SunPlanet';
 
 /**
- * Sky scene with a star path, a distant sun, and a spaceship.
- * Сцена неба: звёздный путь, далёкое солнце и космический корабль.
+ * Sky scene with a star path, the sun, and a spaceship.
+ * Сцена неба: звёздный путь, солнце и космический корабль.
  */
 function Scene() {
   return (
     <div className="scene-frame">
-      <Canvas
-        className="scene"
-        camera={sceneCamera}
-        gl={sceneGl}
-        onCreated={({ gl }) => {
-          gl.domElement.tabIndex = 0;
-          gl.domElement.focus({ preventScroll: true });
-        }}
-      >
+      <Canvas className="scene" camera={sceneCamera} gl={sceneGl}>
         <StarPath />
         <Suspense fallback={null}>
           <SunPlanet />

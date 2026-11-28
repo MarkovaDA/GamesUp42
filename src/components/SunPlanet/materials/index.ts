@@ -27,9 +27,21 @@ export const coronaMaterial = {
 };
 
 export const sunView = {
-  distance: 60,
-  offsetX: 0.78,
-  offsetY: 0.74,
+  distance: 220,
+  offsetX: 0.88,
+  offsetY: 0.84,
+};
+
+/** The sun starts in the far corner, passes beside the ship, then falls behind. */
+export const sunPass = {
+  span: 0.85,
+  near: 0.58,
+  nearDistance: 42,
+  nearX: 0.56,
+  nearY: 0.16,
+  leaveDistance: 190,
+  leaveX: -1.08,
+  leaveY: -0.62,
 };
 
 export const sunSprite = {

@@ -1,20 +1,29 @@
 import { useFrame, useLoader } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Box3, Mesh, Vector3, type Group } from 'three';
+import { Box3, Mesh, Quaternion, Vector3, type Group, type Material } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { sceneCamera } from '@/components/Scene/constants';
 import { spaceShipAppear, spaceShipControl, spaceShipTransform, spaceShipView } from '@/components/SpaceShip/constants';
-import { advanceForward, forwardProgress, forwardThrust, shipMotion, startForward, stopForward } from '@/components/SpaceShip/motion';
+import { shipMotion, accelerate, forwardVelocity, setFlightHeading, stopForward } from '@/components/SpaceShip/motion';
+import { useParallaxFlight } from '@/components/SpaceShip/useParallaxFlight';
+import { parallaxEnabled } from '@/constants/parallax';
 import shipModelUrl from '@/components/SpaceShip/model/spaceship.glb?url';
 import { placeInCameraView } from '@/utils/view';
 
-// TODO: refactor this code
-const courseX = spaceShipControl.targetX - spaceShipView.offsetX;
-const courseY = spaceShipControl.targetY - spaceShipView.offsetY;
-const flightAngle = Math.atan2(courseY, courseX);
-
 function inView(offset: number) {
   return Math.min(spaceShipView.limit, Math.max(-spaceShipView.limit, offset));
+}
+
+function lerp(from: number, to: number, t: number) {
+  return from + (to - from) * t;
+}
+
+function passVisibility(phase: number) {
+  const edge = 0.07;
+  const fadeIn = Math.min(1, phase / edge);
+  const fadeOut = Math.min(1, (1 - phase) / edge);
+  const fade = Math.min(fadeIn, fadeOut);
+
+  return fade * fade * (3 - 2 * fade);
 }
 
 type HullKey = 'up' | 'down' | 'left' | 'right';
@@ -58,16 +67,21 @@ function isEditableTarget(target: EventTarget | null) {
 }
 
 /**
- * Near parallax layer. The hull accelerates to its forward point inside the frame and holds that nose.
- * Holding ArrowUp pushes it farther along the course, closer to the camera, and speeds the stars.
- * With Shift held, the arrows pitch and bank the hull, then ease back on release.
- * Ближний слой параллакса. Корабль разгоняется до передней точки внутри кадра и держит нос по курсу. Стрелка вверх толкает его дальше по курсу, ближе к камере, и ускоряет звёзды. С зажатым Shift стрелки поворачивают корпус.
+ * Near parallax layer. The nose points straight into the screen and the hull flies forward along that line.
+ * It cruises along the nose on its own. Holding ArrowUp speeds that pass and the star layers behind it.
+ * ArrowLeft and ArrowRight turn the hull. ArrowUp accelerates the same forward motion.
+ * With Shift, left and right roll it and up and down pitch it.
+ * Ближний слой параллакса. Нос смотрит прямо в экран, корпус летит вперёд по этой оси.
+ * Стрелки влево и вправо поворачивают корпус. Стрелка вверх ускоряет то же движение вперёд.
+ * С Shift влево и вправо дают крен, вверх и вниз кренят нос.
  */
 export function SpaceShip() {
   const gltf = useLoader(GLTFLoader, shipModelUrl);
-  const model = useMemo(() => {
+  const flight = useParallaxFlight();
+  const { model, materials } = useMemo(() => {
     const clone = gltf.scene.clone();
     const center = new Box3().setFromObject(clone).getCenter(new Vector3());
+    const hullMaterials: Material[] = [];
 
     clone.position.sub(center);
     clone.traverse((node) => {
@@ -76,25 +90,29 @@ export function SpaceShip() {
       }
 
       node.renderOrder = 10;
-      const materials = Array.isArray(node.material) ? node.material : [node.material];
+      const nodeMaterials = Array.isArray(node.material) ? node.material : [node.material];
 
-      for (const material of materials) {
+      for (const material of nodeMaterials) {
         material.transparent = true;
         material.depthWrite = true;
         material.opacity = 1;
+        hullMaterials.push(material);
       }
     });
-    return clone;
+    return { model: clone, materials: hullMaterials };
   }, [gltf.scene]);
   const groupRef = useRef<Group>(null);
   const attitudeRef = useRef<Group>(null);
   const elapsed = useRef(0);
-  const origin = useMemo(() => new Vector3(...sceneCamera.position), []);
   const forward = useMemo(() => new Vector3(), []);
   const right = useMemo(() => new Vector3(), []);
   const up = useMemo(() => new Vector3(), []);
+  const noseAxis = useMemo(() => new Vector3(), []);
+  const noseQuat = useMemo(() => new Quaternion(), []);
   const pitch = useRef(0);
   const bank = useRef(0);
+  const yaw = useRef(0);
+  const travel = useRef(new Vector3());
   const shiftHeld = useRef(false);
   const hullHeld = useRef({ up: false, down: false, left: false, right: false });
 
@@ -116,9 +134,9 @@ export function SpaceShip() {
 
     const syncFlight = () => {
       if (hullHeld.current.up && !shiftHeld.current) {
-        startForward();
+        accelerate(true);
       } else {
-        stopForward();
+        accelerate(false);
       }
     };
 
@@ -178,24 +196,19 @@ export function SpaceShip() {
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown, true);
-    window.addEventListener('keyup', handleKeyUp, true);
+    document.addEventListener('keydown', handleKeyDown, true);
+    document.addEventListener('keyup', handleKeyUp, true);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      window.removeEventListener('keydown', handleKeyDown, true);
-      window.removeEventListener('keyup', handleKeyUp, true);
+      document.removeEventListener('keydown', handleKeyDown, true);
+      document.removeEventListener('keyup', handleKeyUp, true);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       releaseControls();
     };
   }, []);
 
-  useFrame(({ camera, size }, delta) => {
-    advanceForward(delta);
-    camera.getWorldDirection(forward);
-
-    camera.position.copy(origin).addScaledVector(forward, forwardProgress() * shipMotion.cameraTravel);
-
+  useFrame(({ camera, size, clock }, delta) => {
     if (!groupRef.current) {
       return;
     }
@@ -208,55 +221,69 @@ export function SpaceShip() {
 
     const appear = elapsed.current / spaceShipAppear.duration;
     const eased = 1 - (1 - appear) ** 3;
-    const thrust = forwardThrust();
-    const arrowing = hullHeld.current.up && !shiftHeld.current ? 1 : 0;
-    const boost = Math.max(thrust, arrowing);
-    const run = Math.min(1, forwardProgress() / shipMotion.shipRun);
-    const coast = Math.min(
-      spaceShipControl.hold,
-      spaceShipControl.hold * (0.12 + 0.3 * run + 0.58 * run * run),
-    );
-    const surge = shipMotion.arrowLead * boost;
+    const { phase: flightPhase } = flight.current;
+    const phase = parallaxEnabled ? flightPhase : 0.35;
+    const sway = Math.sin(clock.elapsedTime * 1.6) * 0.02;
     const attitude = shiftHeld.current;
-    const pitchSteer = attitude ? Number(hullHeld.current.down) - Number(hullHeld.current.up) : 0;
-    const bankSteer = attitude ? Number(hullHeld.current.left) - Number(hullHeld.current.right) : 0;
+    const steerX = attitude ? Number(hullHeld.current.right) - Number(hullHeld.current.left) : 0;
+    const steerY = attitude ? Number(hullHeld.current.up) - Number(hullHeld.current.down) : 0;
+    const turn = attitude ? 0 : Number(hullHeld.current.right) - Number(hullHeld.current.left);
     const step = Math.min(delta, 0.1);
     const pitchBlend = 1 - Math.exp(-spaceShipTransform.pitchResponse * step);
     const bankBlend = 1 - Math.exp(-spaceShipTransform.bankResponse * step);
+    const visible = passVisibility(phase) * eased;
 
-    pitch.current += (pitchSteer * spaceShipTransform.pitch - pitch.current) * pitchBlend;
-    bank.current += (bankSteer * spaceShipTransform.bank - bank.current) * bankBlend;
+    if (steerY !== 0) {
+      pitch.current += (steerY - pitch.current) * pitchBlend;
+    }
+    if (steerX !== 0) {
+      bank.current += (steerX - bank.current) * bankBlend;
+    }
+    yaw.current += (turn - yaw.current) * bankBlend;
+
+    const stationDistance = lerp(spaceShipView.distance, spaceShipControl.targetDistance, phase);
 
     placeInCameraView(
       groupRef.current.position,
       camera,
       size,
-      spaceShipView.distance +
-        (spaceShipControl.targetDistance - spaceShipView.distance) * coast -
-        boost * shipMotion.arrowClose,
-      inView(
-        spaceShipView.offsetX +
-          courseX * (coast + surge) +
-          spaceShipAppear.offsetX * (1 - eased),
-      ),
-      inView(
-        spaceShipView.offsetY +
-          courseY * (coast + surge) +
-          spaceShipAppear.offsetY * (1 - eased),
-      ),
+      stationDistance,
+      inView(spaceShipView.offsetX + spaceShipAppear.offsetX * (1 - eased)),
+      inView(spaceShipView.offsetY + spaceShipAppear.offsetY * (1 - eased) + sway),
       { forward, right, up },
     );
 
     groupRef.current.rotation.set(
-      0,
+      spaceShipTransform.rotation[0],
       spaceShipTransform.rotation[1],
-      -flightAngle + spaceShipTransform.noseDrop,
+      spaceShipTransform.rotation[2],
     );
-    attitudeRef.current?.rotation.set(bank.current, 0, pitch.current);
+    attitudeRef.current?.rotation.set(
+      -bank.current * spaceShipTransform.bank,
+      -yaw.current * spaceShipTransform.yaw,
+      -pitch.current * spaceShipTransform.pitch,
+    );
+    attitudeRef.current?.updateWorldMatrix(true, false);
+    const nose = noseAxis.set(-1, 0, 0);
+    if (attitudeRef.current) {
+      nose.applyQuaternion(attitudeRef.current.getWorldQuaternion(noseQuat));
+    }
+    setFlightHeading(nose.x, nose.y, nose.z);
+
+    const speed = forwardVelocity();
+    if (speed > 0) {
+      travel.current.addScaledVector(nose, speed * shipMotion.moveRate * step);
+    }
+    groupRef.current.position.add(travel.current);
+    const flightDistance = Math.max(groupRef.current.position.distanceTo(camera.position), 0.001);
     groupRef.current.scale.setScalar(
-      spaceShipTransform.scale * eased * (1 + boost * shipMotion.arrowGrow),
+      (spaceShipTransform.scale * eased * flightDistance) / Math.max(stationDistance, 0.001),
     );
-  }, -1);
+
+    for (const material of materials) {
+      material.opacity = visible;
+    }
+  });
 
   return (
     <>
