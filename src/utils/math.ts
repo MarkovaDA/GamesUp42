@@ -31,8 +31,8 @@ export function smoothStep(value: number) {
 }
 
 /**
- * Rate of change of `smoothStep` at `value`. It is 0 at both ends, so motion driven by it starts and stops gently.
- * Скорость изменения `smoothStep` в точке `value`. На обоих концах равна 0, поэтому движение мягко начинается и заканчивается.
+ * Rate of change of `smoothStep` at `value`. It is 0 at both ends.
+ * Скорость изменения `smoothStep` в точке `value`. На обоих концах равна 0.
  */
 export function smoothStepSlope(value: number) {
   const progress = clamp01(value);

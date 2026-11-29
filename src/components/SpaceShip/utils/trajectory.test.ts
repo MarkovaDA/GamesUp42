@@ -3,38 +3,29 @@ import { spaceShipControl, spaceShipView } from '@/components/SpaceShip/constant
 import { phaseVisibility, sampleFlyby } from '@/components/SpaceShip/utils';
 
 describe('sampleFlyby', () => {
-  it('starts at the ship station and ends at the leave point', () => {
+  it('starts at the ship station', () => {
     const start = sampleFlyby(0);
     expect(start.x).toBeCloseTo(spaceShipView.offsetX);
     expect(start.y).toBeCloseTo(spaceShipView.offsetY);
-    expect(start.bank).toBeCloseTo(0);
+  });
 
+  it('flies through the sun disk when aim is zero', () => {
+    const atSun = sampleFlyby(spaceShipControl.passAt);
+    expect(atSun.x).toBeCloseTo(spaceShipControl.passX);
+    expect(atSun.y).toBeCloseTo(spaceShipControl.passY);
+  });
+
+  it('flies past the sun when aim is offset', () => {
+    const through = sampleFlyby(spaceShipControl.passAt, { x: 0, y: 0 });
+    const past = sampleFlyby(spaceShipControl.passAt, { x: -1, y: 0 });
+    expect(past.x).toBeLessThan(through.x);
+  });
+
+  it('keeps going forward after the sun instead of bouncing back to start', () => {
     const end = sampleFlyby(1);
-    expect(end.x).toBeCloseTo(spaceShipControl.leaveX);
-    expect(end.y).toBeCloseTo(spaceShipControl.leaveY);
-    expect(end.bank).toBeCloseTo(0);
-  });
-
-  it('banks the most halfway through', () => {
-    expect(sampleFlyby(0.5).bank).toBeCloseTo(spaceShipControl.flybyBank);
-  });
-
-  it('has no course at the ends, so the nose settles back', () => {
-    for (const encounter of [0, 1]) {
-      const sample = sampleFlyby(encounter);
-      expect(sample.courseX).toBeCloseTo(0);
-      expect(sample.courseY).toBeCloseTo(0);
-    }
-  });
-
-  it('reports the course as the rate of change of the position', () => {
-    const encounter = 0.35;
-    const epsilon = 1e-5;
-    const ahead = sampleFlyby(encounter + epsilon);
-    const behind = sampleFlyby(encounter - epsilon);
-    const sample = sampleFlyby(encounter);
-    expect(sample.courseX).toBeCloseTo((ahead.x - behind.x) / (2 * epsilon), 4);
-    expect(sample.courseY).toBeCloseTo((ahead.y - behind.y) / (2 * epsilon), 4);
+    expect(end.x).toBeCloseTo(spaceShipControl.cruiseX);
+    expect(end.y).toBeCloseTo(spaceShipControl.cruiseY);
+    expect(end.x).not.toBeCloseTo(spaceShipView.offsetX);
   });
 });
 

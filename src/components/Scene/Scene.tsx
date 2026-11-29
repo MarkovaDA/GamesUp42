@@ -3,7 +3,6 @@ import '@/components/Scene/Scene.css';
 
 import { Suspense } from 'react';
 import { sceneCamera, sceneGl, sceneLights } from '@/components/Scene/constants';
-import { FlightSimulation } from '@/components/Scene/FlightSimulation';
 import { SpaceShip } from '@/components/SpaceShip/SpaceShip';
 import { StarPath } from '@/components/StarPath/StarPath';
 import { SunPlanet } from '@/components/SunPlanet/SunPlanet';
@@ -23,7 +22,6 @@ function Scene() {
         />
         <StarPath />
         <Suspense fallback={null}>
-          <FlightSimulation />
           <SunPlanet />
           <SpaceShip />
         </Suspense>

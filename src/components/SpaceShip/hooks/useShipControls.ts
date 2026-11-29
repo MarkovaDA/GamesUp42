@@ -55,8 +55,12 @@ function isEditableTarget(target: EventTarget | null) {
  *
  * - ArrowUp: accelerate. / Стрелка вверх: ускорение.
  * - ArrowLeft / ArrowRight: turn the hull. / Стрелки влево и вправо: поворот корпуса.
- * - Shift + arrows: roll (left/right) and pitch (up/down) instead.
- *   Shift + стрелки: вместо этого крен (влево/вправо) и наклон носа (вверх/вниз).
+ * - Shift + arrows: roll (left/right) and pitch (up/down) instead; the chosen
+ *   attitude stays after the keys are released.
+ *   Shift + стрелки: вместо этого крен (влево/вправо) и наклон носа (вверх/вниз);
+ *   выбранное положение сохраняется после отпускания клавиш.
+ *   Arrows still held when Shift is released are ignored until pressed again.
+ *   Стрелки, удерживаемые при отпускании Shift, игнорируются до повторного нажатия.
  *
  * Keys are ignored while the user types in an input or holds Alt, Ctrl, or Meta.
  * All keys are released when the tab is hidden, so the ship never keeps
@@ -108,6 +112,9 @@ export function useShipControls(): ShipControls {
 
     const handleKeyUp = (event: KeyboardEvent) => {
       if (isShift(event)) {
+        // Arrows held through Shift release must be pressed again,
+        // otherwise they would turn or accelerate the ship.
+        held.current = { ...releasedControls };
         shift.current = false;
         syncThrust();
         return;

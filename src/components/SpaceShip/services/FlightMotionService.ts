@@ -15,11 +15,11 @@ export class FlightMotionService {
   private accelerating = false;
   private readonly config: FlightMotionConfig;
   private readonly direction: MutableFlightHeading = { x: 0, y: 0, z: -1 };
-  private currentEncounter = 0;
   private currentProgress: number;
   private currentThrust = 0;
   private currentVelocity: number;
   private readonly speedMultiplier: number;
+  private readonly startProgress: number;
 
   /**
    * Starts at cruise speed, `startPhase` into the first flight cycle.
@@ -32,17 +32,20 @@ export class FlightMotionService {
     this.config = config;
     this.speedMultiplier = speedMultiplier;
     this.currentProgress = config.flightCycle * config.startPhase;
+    this.startProgress = this.currentProgress;
     this.currentVelocity = config.cruiseSpeed;
   }
 
   /**
-   * Progress of the flyby past the sun, from 0 (approach starts) to 1 (sun left behind).
-   * The ship and the sun both read it, so they always stay in sync. It stops at 1.
-   * Прогресс пролёта мимо солнца: от 0 (начало сближения) до 1 (солнце осталось позади).
-   * Его читают и корабль, и солнце, поэтому они всегда синхронны. Останавливается на 1.
+   * Progress of the sun encounter, from 0 to 1. Driven by distance flown.
+   * The ship and the sun both read it, so they stay in sync.
+   * Прогресс встречи с солнцем от 0 до 1. Считается по пройденному пути.
+   * Его читают и корабль, и солнце, поэтому они синхронны.
    */
   get encounter() {
-    return this.currentEncounter;
+    return clamp01(
+      (this.currentProgress - this.startProgress) / this.config.approachDistance,
+    );
   }
 
   /**
@@ -118,12 +121,10 @@ export class FlightMotionService {
 
   /**
    * Advances the flight by one frame: speed moves toward cruise or boost speed,
-   * thrust eases toward its target, progress grows with the speed, and the flyby
-   * moves on in time, up to `encounterBoost` times faster at full boost.
+   * thrust eases toward its target, and progress grows with the speed.
    * The step is capped at `maxStep`, so a long pause (for example, a hidden tab) does not make the ship jump.
    * Продвигает полёт на один кадр: скорость стремится к крейсерской или ускоренной,
-   * тяга плавно подходит к целевой, пройденный путь растёт вместе со скоростью, а пролёт
-   * идёт по времени и при полном ускорении становится до `encounterBoost` раз быстрее.
+   * тяга плавно подходит к целевой, а пройденный путь растёт вместе со скоростью.
    * Шаг ограничен значением `maxStep`, поэтому после долгой паузы (например, скрытой вкладки) корабль не прыгает вперёд.
    *
    * @param delta Seconds since the previous frame. / Секунды с предыдущего кадра.
@@ -158,14 +159,5 @@ export class FlightMotionService {
 
     this.currentProgress +=
       (this.currentVelocity * this.speedMultiplier * step) / this.config.duration;
-
-    const boostShare = clamp01(
-      (this.currentVelocity - this.config.cruiseSpeed) /
-        (this.config.boostSpeed - this.config.cruiseSpeed),
-    );
-    const encounterRate = 1 + boostShare * (this.config.encounterBoost - 1);
-    this.currentEncounter = clamp01(
-      this.currentEncounter + (step * encounterRate) / this.config.encounterDuration,
-    );
   }
 }

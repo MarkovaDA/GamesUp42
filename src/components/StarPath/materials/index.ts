@@ -1,12 +1,7 @@
 import { starFragmentShader } from '@/assets/shaders/starFragmentShader';
 import { starVertexShader } from '@/assets/shaders/starVertexShader';
-import { type ShaderMaterialParameters, type Vector3 } from 'three';
-
-type StarFieldUniforms = {
-  uOffset: { value: Vector3 };
-  uSpan: { value: number };
-  uBrightness: { value: number };
-};
+import type { StarFieldUniforms } from '@/components/StarPath/types';
+import type { ShaderMaterialParameters } from 'three';
 
 export function createStarFieldMaterial(uniforms: StarFieldUniforms): ShaderMaterialParameters {
   return {

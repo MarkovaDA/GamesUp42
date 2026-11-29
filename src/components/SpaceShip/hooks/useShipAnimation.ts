@@ -4,7 +4,6 @@ import { Quaternion, Vector3 } from 'three';
 import {
   spaceShipAppear,
   spaceShipControl,
-  spaceShipSway,
   spaceShipTransform,
   spaceShipView,
 } from '@/components/SpaceShip/constants';
@@ -13,7 +12,6 @@ import { flightMotion } from '@/components/SpaceShip/services';
 import { phaseVisibility, sampleFlyby } from '@/components/SpaceShip/utils';
 import type { ShipAnimationOptions } from '@/components/SpaceShip/types';
 import { parallaxEnabled } from '@/constants/parallax';
-import { lerp } from '@/utils/math';
 import { placeInCameraView } from '@/utils/view';
 
 function clampUnit(value: number) {
@@ -23,30 +21,30 @@ function clampUnit(value: number) {
 function createAnimationState() {
   return {
     bank: 0,
-    drift: new Vector3(),
-    driftTarget: new Vector3(),
     elapsed: 0,
     forward: new Vector3(),
     nose: new Vector3(),
     noseQuaternion: new Quaternion(),
     pitch: 0,
+    pitchHold: 0,
     right: new Vector3(),
+    rollHold: 0,
     up: new Vector3(),
     yaw: 0,
   };
 }
 
 /**
- * Animates the ship every frame: appearance, the flyby path past the sun with the nose
- * turned along it, player steering, the lean toward the nose, and hull opacity.
- * Каждый кадр анимирует корабль: появление, пролёт мимо солнца с носом по курсу,
- * управление игроком, смещение по направлению носа и прозрачность корпуса.
+ * Animates the ship every frame. On reaching the sun: through (no steer) or past
+ * (with steer); then the ship keeps going forward and the sun is left behind.
+ * Каждый кадр анимирует корабль. По достижении солнца: сквозь (без руля) или мимо
+ * (с рулём); дальше корабль летит вперёд, а солнце остаётся позади.
  *
- * Must be called inside the react-three-fiber `<Canvas>`, which also renders
- * `<FlightSimulation>` to advance `flightMotion`. It sets the flight heading
+ * Must be called inside the react-three-fiber `<Canvas>`, together with
+ * `useFlightSimulation`, which advances `flightMotion`. It sets the flight heading
  * on `flightMotion`, which the star layers use to scroll.
- * Вызывается только внутри `<Canvas>` из react-three-fiber, где также подключён
- * `<FlightSimulation>`, продвигающий `flightMotion`. Задаёт направление полёта
+ * Вызывается только внутри `<Canvas>` из react-three-fiber, вместе с
+ * `useFlightSimulation`, который продвигает `flightMotion`. Задаёт направление полёта
  * в `flightMotion`, по которому прокручиваются слои звёзд.
  *
  * @param options.groupRef Outer group that is positioned and scaled in the scene.
@@ -65,8 +63,9 @@ export function useShipAnimation({
   setOpacity,
 }: ShipAnimationOptions) {
   const stateRef = useRef(createAnimationState());
+  const aimRef = useRef({ x: 0, y: 0, locked: false });
 
-  useFrame(({ camera, size, clock }, delta) => {
+  useFrame(({ camera, size }, delta) => {
     const group = groupRef.current;
     if (!group) {
       return;
@@ -76,6 +75,7 @@ export function useShipAnimation({
     const held = controls.held.current;
     const attitudeMode = controls.shift.current;
     const step = Math.min(delta, flightMotionConfig.maxStep);
+    const encounter = flightMotion.encounter;
 
     state.elapsed = Math.min(state.elapsed + delta, spaceShipAppear.duration);
     const appear = state.elapsed / spaceShipAppear.duration;
@@ -83,10 +83,29 @@ export function useShipAnimation({
     const flightPhase = parallaxEnabled ? flightMotion.phase : spaceShipView.fixedPhase;
     const visibility = phaseVisibility(flightPhase) * appearance;
 
-    const flyby = sampleFlyby(flightMotion.encounter);
-    const steerX = attitudeMode ? Number(held.right) - Number(held.left) : 0;
-    const steerY = attitudeMode ? Number(held.up) - Number(held.down) : 0;
+    if (attitudeMode) {
+      const attitudeStep = spaceShipControl.attitudeRate * step;
+      state.rollHold = clampUnit(
+        state.rollHold + (Number(held.right) - Number(held.left)) * attitudeStep,
+      );
+      state.pitchHold = clampUnit(
+        state.pitchHold + (Number(held.up) - Number(held.down)) * attitudeStep,
+      );
+    }
+
+    const steerX = state.rollHold;
+    const steerY = state.pitchHold;
     const turn = attitudeMode ? 0 : Number(held.right) - Number(held.left);
+
+    if (!aimRef.current.locked) {
+      aimRef.current.x = attitudeMode ? steerX : turn;
+      aimRef.current.y = steerY;
+      if (encounter >= spaceShipControl.passAt) {
+        aimRef.current.locked = true;
+      }
+    }
+
+    const flyby = sampleFlyby(encounter, aimRef.current);
     const pitchTarget = clampUnit(steerY + flyby.courseY * spaceShipControl.courseFollow);
     const yawTarget = clampUnit(turn + flyby.courseX * spaceShipControl.courseFollow);
     const pitchBlend = 1 - Math.exp(-spaceShipTransform.pitchResponse * step);
@@ -96,20 +115,13 @@ export function useShipAnimation({
     state.bank += (steerX - state.bank) * bankBlend;
     state.yaw += (yawTarget - state.yaw) * bankBlend;
 
-    const stationDistance = lerp(
-      spaceShipView.distance,
-      spaceShipControl.targetDistance,
-      flightPhase,
-    );
-    const sway = Math.sin(clock.elapsedTime * spaceShipSway.speed) * spaceShipSway.amount;
-
     placeInCameraView(
       group.position,
       camera,
       size,
-      stationDistance,
-      flyby.x + spaceShipAppear.offsetX * (1 - appearance),
-      flyby.y + spaceShipAppear.offsetY * (1 - appearance) + sway,
+      spaceShipView.distance,
+      flyby.x,
+      flyby.y,
       state,
     );
 
@@ -129,23 +141,7 @@ export function useShipAnimation({
     }
     flightMotion.setHeading(state.nose.x, state.nose.y, state.nose.z);
 
-    state.driftTarget
-      .copy(state.nose)
-      .multiplyScalar(flightMotion.velocity * flightMotionConfig.driftLead);
-    state.drift.lerp(
-      state.driftTarget,
-      1 - Math.exp(-flightMotionConfig.driftResponse * step),
-    );
-    group.position.add(state.drift);
-
-    const flightDistance = Math.max(
-      group.position.distanceTo(camera.position),
-      spaceShipView.minDistance,
-    );
-    group.scale.setScalar(
-      (spaceShipTransform.scale * appearance * flightDistance) /
-        Math.max(stationDistance, spaceShipView.minDistance),
-    );
+    group.scale.setScalar(spaceShipTransform.scale * appearance);
 
     setOpacity(visibility);
   });

@@ -8,6 +8,7 @@ export type {
 export type {
   FlightHeading,
   FlightMotionConfig,
+  FlybyAim,
   FlybySample,
   MutableFlightHeading,
 } from '@/components/SpaceShip/types/flight';

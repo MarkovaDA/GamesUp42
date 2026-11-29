@@ -11,7 +11,7 @@ type ViewAxes = {
   up: Vector3;
 };
 
-// todo: refactor and remove вынести в отдельный сервис
+// todo: refactor and remove - not necessary code
 export function placeInCameraView(
   target: Vector3,
   camera: Camera,

@@ -1,7 +1,5 @@
 export const spaceShipAppear = {
   duration: 1.4,
-  offsetX: 0,
-  offsetY: 0,
 };
 
 export const spaceShipView = {
@@ -14,24 +12,35 @@ export const spaceShipView = {
   minDistance: 0.001,
 };
 
+/**
+ * Flyby: reach the sun → through (aim 0) or past (steered) → keep going forward.
+ * The sun is left behind on its own.
+ * Пролёт: к солнцу → сквозь (прицел 0) или мимо (руль) → дальше вперёд.
+ * Солнце остаётся позади само.
+ */
 export const spaceShipControl = {
-  targetDistance: 15,
-  approachX: 0.15,
-  approachY: -0.28,
-  passX: 1.3,
-  passY: 1,
-  leaveX: 0.08,
-  leaveY: -0.18,
-  flybyBank: 0.22,
-  /** How strongly the nose turns toward the direction of travel during the flyby. / Насколько сильно нос поворачивается по курсу во время пролёта. */
-  courseFollow: 0.4,
   speed: 1.2,
-};
+  attitudeRate: 1.5,
 
-/** Gentle idle bobbing of the hull. / Лёгкое покачивание корпуса в полёте. */
-export const spaceShipSway = {
-  speed: 1.6,
-  amount: 0.02,
+  /** Encounter progress when the ship meets the sun. / Прогресс encounter в момент встречи с солнцем. */
+  passAt: 0.55,
+  /** Encounter progress when the ship has cleared the sun. / Прогресс encounter, когда корабль вышел из зоны солнца. */
+  exitAt: 0.78,
+
+  /** Sun disk on screen — keep in sync with `sunView` offsets. / Диск солнца на экране — в синхроне со смещениями `sunView`. */
+  passX: 0.88,
+  passY: 0.84,
+  /** Just beyond the sun, still on screen. / Чуть за солнцем, ещё на экране. */
+  exitX: 0.96,
+  exitY: 0.9,
+  /** Forward seat after the pass. / Точка впереди после пролёта. */
+  cruiseX: 0.22,
+  cruiseY: -0.12,
+
+  /** Full steering shifts the path this far from the sun center. / Полный руль уводит путь на столько от центра солнца. */
+  aimSpread: 0.45,
+  flybyBank: 0.16,
+  courseFollow: 0.25,
 };
 
 export const spaceShipTransform = {

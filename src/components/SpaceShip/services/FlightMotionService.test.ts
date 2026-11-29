@@ -8,15 +8,6 @@ function createService() {
   return new FlightMotionService(flightMotionConfig, 1);
 }
 
-function secondsUntilFlybyEnds(service: FlightMotionService) {
-  let seconds = 0;
-  while (service.encounter < 1 && seconds < 60) {
-    service.update(frame);
-    seconds += frame;
-  }
-  return seconds;
-}
-
 describe('FlightMotionService', () => {
   it('starts at cruise speed and the configured cycle phase', () => {
     const service = createService();
@@ -25,26 +16,18 @@ describe('FlightMotionService', () => {
     expect(service.encounter).toBe(0);
   });
 
-  it('passes the sun in encounterDuration seconds at cruise speed', () => {
-    expect(secondsUntilFlybyEnds(createService())).toBeCloseTo(
-      flightMotionConfig.encounterDuration,
-      0,
-    );
-  });
-
-  it('passes the sun much faster while accelerating', () => {
+  it('reaches the sun when approachDistance has been flown', () => {
     const service = createService();
-    service.setAccelerating(true);
-    const seconds = secondsUntilFlybyEnds(service);
-    expect(seconds).toBeGreaterThan(flightMotionConfig.encounterDuration / flightMotionConfig.encounterBoost);
-    expect(seconds).toBeLessThan(6);
-  });
-
-  it('passes the sun only once', () => {
-    const service = createService();
-    secondsUntilFlybyEnds(service);
-    service.update(frame);
+    const needed =
+      (flightMotionConfig.approachDistance * flightMotionConfig.duration) /
+      flightMotionConfig.cruiseSpeed;
+    let seconds = 0;
+    while (service.encounter < 1 && seconds < needed + 1) {
+      service.update(frame);
+      seconds += frame;
+    }
     expect(service.encounter).toBe(1);
+    expect(seconds).toBeCloseTo(needed, 0);
   });
 
   it('caps speed at boostSpeed and returns to cruiseSpeed after release', () => {
@@ -62,9 +45,10 @@ describe('FlightMotionService', () => {
 
   it('cuts a long pause down to maxStep', () => {
     const service = createService();
+    const before = service.progress;
     service.update(5);
-    expect(service.encounter).toBeCloseTo(
-      flightMotionConfig.maxStep / flightMotionConfig.encounterDuration,
-    );
+    const expected =
+      (flightMotionConfig.cruiseSpeed * flightMotionConfig.maxStep) / flightMotionConfig.duration;
+    expect(service.progress - before).toBeCloseTo(expected, 6);
   });
 });

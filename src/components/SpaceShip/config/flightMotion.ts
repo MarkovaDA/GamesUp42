@@ -14,14 +14,8 @@ export const flightMotionConfig = {
   boostKick: 0.15,
   thrustRise: 2.2,
   thrustFall: 2.4,
-  /** How far the hull leans toward its nose per unit of speed. / Насколько корпус смещается по носу на единицу скорости. */
-  driftLead: 1,
-  /** How fast the hull settles back after a turn, per second. / Как быстро корпус возвращается после поворота, в секунду. */
-  driftResponse: 3,
-  /** Seconds the sun flyby takes at cruise speed. / Длительность пролёта мимо солнца на крейсерской скорости, в секундах. */
-  encounterDuration: 14,
-  /** How many times faster the flyby goes at full boost. / Во сколько раз быстрее идёт пролёт при полном ускорении. */
-  encounterBoost: 3,
+  /** Distance flown for the whole sun pass; ~25s at cruise, a few seconds with boost. / Путь на весь пролёт солнца; ~25с на крейсере, несколько секунд с ускорением. */
+  approachDistance: 0.6,
   flightCycle: 9,
   starFlow: 42,
   starBoost: 2.6,
