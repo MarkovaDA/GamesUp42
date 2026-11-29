@@ -13,6 +13,7 @@ export const coronaPlane = [1, 1] as [number, number];
 export const coronaUniforms = {
   uLimb: { value: (SUN_DISK_FRACTION * SUN_SCALE) / CORONA_SCALE },
   uTime: { value: 0 },
+  uIntensity: { value: 1 },
 };
 
 export const coronaMaterial = {
@@ -32,16 +33,12 @@ export const sunView = {
   offsetY: 0.84,
 };
 
-/** The sun starts in the far corner, passes beside the ship, then falls behind. */
-export const sunPass = {
-  span: 0.85,
-  near: 0.58,
-  nearDistance: 42,
-  nearX: 0.56,
-  nearY: 0.16,
-  leaveDistance: 190,
-  leaveX: -1.08,
-  leaveY: -0.62,
+export const sunApproach = {
+  closest: 0.72,
+  maxScale: 4.4,
+  behindScale: 0.55,
+  behindX: 1.45,
+  behindY: 1.2,
 };
 
 export const sunSprite = {

@@ -2,7 +2,8 @@ import { Canvas } from '@react-three/fiber';
 import '@/components/Scene/Scene.css';
 
 import { Suspense } from 'react';
-import { sceneCamera, sceneGl } from '@/components/Scene/constants';
+import { sceneCamera, sceneGl, sceneLights } from '@/components/Scene/constants';
+import { FlightSimulation } from '@/components/Scene/FlightSimulation';
 import { SpaceShip } from '@/components/SpaceShip/SpaceShip';
 import { StarPath } from '@/components/StarPath/StarPath';
 import { SunPlanet } from '@/components/SunPlanet/SunPlanet';
@@ -15,8 +16,14 @@ function Scene() {
   return (
     <div className="scene-frame">
       <Canvas className="scene" camera={sceneCamera} gl={sceneGl}>
+        <ambientLight intensity={sceneLights.ambient} />
+        <directionalLight
+          position={sceneLights.sunPosition}
+          intensity={sceneLights.sunIntensity}
+        />
         <StarPath />
         <Suspense fallback={null}>
+          <FlightSimulation />
           <SunPlanet />
           <SpaceShip />
         </Suspense>

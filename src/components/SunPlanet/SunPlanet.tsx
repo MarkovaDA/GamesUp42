@@ -14,13 +14,14 @@ import {
   coronaMesh,
   coronaPlane,
   coronaUniforms,
-  sunPass,
+  sunApproach,
   sunSprite,
   sunSpriteMaterial,
   sunView,
 } from '@/components/SunPlanet/materials';
-import { forwardProgress } from '@/components/SpaceShip/motion';
+import { flightMotion } from '@/components/SpaceShip/services';
 import { SUN_SPIN } from '@/constants/sun';
+import { lerp, smoothStep } from '@/utils/math';
 import { placeInCameraView } from '@/utils/view';
 
 function prepareSunTexture(texture: Texture) {
@@ -28,37 +29,9 @@ function prepareSunTexture(texture: Texture) {
   return texture;
 }
 
-function smooth(value: number) {
-  const t = Math.min(1, Math.max(0, value));
-  return t * t * (3 - 2 * t);
-}
-
-function lerp(from: number, to: number, t: number) {
-  return from + (to - from) * t;
-}
-
-/** Far corner, then a close pass beside the hull, then away behind it. */
-function placeAlongPass(t: number) {
-  if (t < sunPass.near) {
-    const along = smooth(t / sunPass.near);
-    return {
-      distance: lerp(sunView.distance, sunPass.nearDistance, along),
-      x: lerp(sunView.offsetX, sunPass.nearX, along),
-      y: lerp(sunView.offsetY, sunPass.nearY, along),
-    };
-  }
-
-  const along = smooth((t - sunPass.near) / (1 - sunPass.near));
-  return {
-    distance: lerp(sunPass.nearDistance, sunPass.leaveDistance, along),
-    x: lerp(sunPass.nearX, sunPass.leaveX, along),
-    y: lerp(sunPass.nearY, sunPass.leaveY, along),
-  };
-}
-
 /**
- * The ship cruises past the sun: it grows out of the far corner, slides by the hull, and falls behind.
- * Корабль пролетает мимо солнца: оно вырастает из дальнего угла, проходит сбоку и остаётся позади.
+ * The sun holds its corner during approach, then sweeps out of view behind the passing ship.
+ * Солнце остаётся в углу при сближении, затем уходит за край кадра позади корабля.
  */
 export function SunPlanet() {
   const loadedTexture = useLoader(TextureLoader, '/sun.png?v=2');
@@ -66,7 +39,6 @@ export function SunPlanet() {
   const groupRef = useRef<Group>(null);
   const coronaRef = useRef<Mesh>(null);
   const sunMaterialRef = useRef<SpriteMaterial>(null);
-  const passStart = useRef<number | null>(null);
   const forward = useMemo(() => new Vector3(), []);
   const right = useMemo(() => new Vector3(), []);
   const up = useMemo(() => new Vector3(), []);
@@ -76,20 +48,27 @@ export function SunPlanet() {
       return;
     }
 
-    const flown = forwardProgress();
-    if (passStart.current === null) {
-      passStart.current = flown;
-    }
-    const pass = Math.min(1, Math.max(0, (flown - passStart.current) / sunPass.span));
-    const place = placeAlongPass(pass);
+    const passage = flightMotion.encounter;
+    const approaching = passage < sunApproach.closest;
+    const departureProgress = approaching
+      ? 0
+      : (passage - sunApproach.closest) / (1 - sunApproach.closest);
+    const departure = 1 - (1 - departureProgress) ** 3;
+    const proximity = approaching
+      ? smoothStep(passage / sunApproach.closest)
+      : 1 - smoothStep(departureProgress);
+    const scale = approaching
+      ? 1 + (sunApproach.maxScale - 1) * proximity
+      : sunApproach.behindScale +
+        (sunApproach.maxScale - sunApproach.behindScale) * proximity;
 
     placeInCameraView(
       groupRef.current.position,
       camera,
       size,
-      place.distance,
-      place.x,
-      place.y,
+      sunView.distance,
+      lerp(sunView.offsetX, sunApproach.behindX, departure),
+      lerp(sunView.offsetY, sunApproach.behindY, departure),
       {
         forward,
         right,
@@ -97,7 +76,10 @@ export function SunPlanet() {
       },
     );
 
+    groupRef.current.scale.setScalar(scale);
+
     coronaUniforms.uTime.value = clock.elapsedTime;
+    coronaUniforms.uIntensity.value = 1 + proximity * 0.7;
 
     if (coronaRef.current) {
       coronaRef.current.quaternion.copy(camera.quaternion);

@@ -1,7 +1,8 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import { Vector3, type Points, type ShaderMaterial } from 'three';
-import { flightHeading, forwardThrust, forwardVelocity, shipMotion } from '@/components/SpaceShip/motion';
+import { flightMotionConfig } from '@/components/SpaceShip/config';
+import { flightMotion } from '@/components/SpaceShip/services';
 import { starLayers, type StarLayerSpec } from '@/components/StarPath/layers';
 import { createStarFieldMaterial } from '@/components/StarPath/materials';
 import { parallaxEnabled } from '@/constants/parallax';
@@ -39,12 +40,16 @@ function StarLayer({ layer }: StarLayerProps) {
 
     if (offset && span) {
       const step = Math.min(delta, 0.1);
-      const thrust = forwardThrust();
-      const velocity = forwardVelocity();
+      const thrust = flightMotion.thrust;
+      const velocity = flightMotion.velocity;
       const layerSpeed = parallaxEnabled ? layer.speed : 1;
       const flow =
-        shipMotion.starFlow * layerSpeed * velocity * (1 + thrust * shipMotion.starBoost) * step;
-      const course = flightHeading();
+        flightMotionConfig.starFlow *
+        layerSpeed *
+        velocity *
+        (1 + thrust * flightMotionConfig.starBoost) *
+        step;
+      const course = flightMotion.heading;
 
       offset.x = wrap(offset.x - course.x * flow, span);
       offset.y = wrap(offset.y - course.y * flow, span);

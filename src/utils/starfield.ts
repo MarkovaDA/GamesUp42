@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 import { BAND_FRACTION, BAND_SPREAD, BAND_TILT, STAR_PALETTE } from '@/constants/starfield';
 
-// вынести в отдельный сервис 
+// TODO: refactor and remove
 export function createStarfieldGeometry(count = 14000, radius = 90, sizeScale = 1) {
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
