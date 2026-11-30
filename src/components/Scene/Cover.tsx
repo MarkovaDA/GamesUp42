@@ -11,9 +11,9 @@ const coverStyle = {
 
 /**
  * Title cover: a black screen with Galaxy in a decorative face.
- * After a few seconds the screen splits and two curtains slide apart.
+ * The word drops into place, then the screen splits and two curtains slide apart.
  * Заставка: чёрный экран и слово Galaxy декоративным шрифтом.
- * Через несколько секунд экран делится надвое и шторки разъезжаются.
+ * Слово падает на место, затем экран делится надвое и шторки разъезжаются.
  */
 export function Cover({ onFinished }: { onFinished: () => void }) {
   const [phase, setPhase] = useState<CoverPhase>(CoverPhase.Hold);

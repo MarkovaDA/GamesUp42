@@ -48,6 +48,7 @@
   letter-spacing: 0.08em;
   line-height: 1;
   white-space: nowrap;
+  animation: cover-title-fall 1.35s cubic-bezier(0.45, 0.05, 0.25, 1) both;
 }
 
 .cover-curtain-left .cover-title {
@@ -60,8 +61,30 @@
   transform: translate(-50%, -50%);
 }
 
+@keyframes cover-title-fall {
+  0% {
+    transform: translate(-50%, calc(-50% - 70vh));
+  }
+
+  76% {
+    transform: translate(-50%, -44%);
+  }
+
+  88% {
+    transform: translate(-50%, -53%);
+  }
+
+  100% {
+    transform: translate(-50%, -50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cover-curtain {
     transition: none;
+  }
+
+  .cover-title {
+    animation: none;
   }
 }

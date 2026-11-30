@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
-import artificialDevilUrl from '@/assets/audio/artificial-devil.ogg';
+import untitledMetalUrl from '@/assets/audio/untitled-metal.ogg';
 
 const spaceMusicVolume = 0.1;
 
 /**
  * Looping rock piece. Starts when the flight begins, after the cover.
- * Artificial Devil by Ragnar Random, CC0: https://opengameart.org/content/rock-music-pack
+ * Untitled Metal Track by Kistol, CC0: https://opengameart.org/content/untitled-metal-track
  * Рок-композиция по кругу. Включается с начала полёта, после заставки.
- * Artificial Devil, Ragnar Random, CC0.
+ * Untitled Metal Track, Kistol, CC0.
  */
 export function SpaceMusic({ playing }: { playing: boolean }) {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -41,5 +41,5 @@ export function SpaceMusic({ playing }: { playing: boolean }) {
     };
   }, [playing]);
 
-  return <audio ref={audioRef} src={artificialDevilUrl} loop preload="auto" />;
+  return <audio ref={audioRef} src={untitledMetalUrl} loop preload="auto" />;
 }
