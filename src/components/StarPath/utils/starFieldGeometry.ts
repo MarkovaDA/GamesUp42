@@ -75,6 +75,7 @@ function pickStarColor(): Color3 {
       chosen = entry;
       break;
     }
+
   }
 
   return { r: chosen[1], g: chosen[2], b: chosen[3] };

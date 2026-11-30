@@ -131,6 +131,7 @@ export class FlightMotionService {
         this.config.boostSpeed * this.config.boostKick,
       );
     }
+
   }
 
   /**
@@ -173,6 +174,7 @@ export class FlightMotionService {
     } else {
       this.pastSlideSide = 1;
     }
+
     return true;
   }
 

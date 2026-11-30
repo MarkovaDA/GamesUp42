@@ -98,6 +98,7 @@ export function useShipControls(): ShipControls {
         held.current[key] = true;
         syncThrust();
       }
+
     };
 
     const handleKeyUp = (event: KeyboardEvent) => {
@@ -113,12 +114,14 @@ export function useShipControls(): ShipControls {
         held.current[key] = false;
         syncThrust();
       }
+
     };
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
         release();
       }
+
     };
 
     document.addEventListener('keydown', handleKeyDown, true);

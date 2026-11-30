@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { type Group, type Mesh, type SpriteMaterial } from 'three';
-import { cameraView } from '@/components/Scene/services';
+import { cameraView } from '@/components/Scene';
 import { flightMotion } from '@/components/SpaceShip/services';
 import { SUN_SPIN } from '@/components/SunPlanet/constants';
 import { coronaUniforms } from '@/components/SunPlanet/materials';
@@ -52,6 +52,7 @@ export function useSunMotion() {
       sunMaterialRef.current.rotation = clock.elapsedTime * SUN_SPIN;
       sunMaterialRef.current.opacity = sun.opacity;
     }
+
   });
 
   return { groupRef, coronaRef, sunMaterialRef };
