@@ -9,49 +9,37 @@ import {
 } from '@/components/SpaceShip/constants';
 import { flightMotionConfig } from '@/components/SpaceShip/config';
 import { flightMotion } from '@/components/SpaceShip/services';
-import { phaseVisibility, sampleFlyby } from '@/components/SpaceShip/utils';
-import type { ShipAnimationOptions } from '@/components/SpaceShip/types';
+import { evaluateSunMeeting, phaseVisibility } from '@/components/SpaceShip/utils';
+import type { ShipAnimationOptions, SunAim } from '@/components/SpaceShip/types';
 import { cameraView } from '@/components/Scene/services';
 import { parallaxEnabled } from '@/components/Scene/constants';
+import { clampUnit, wrap } from '@/utils/math';
 
-function clampUnit(value: number) {
-  return Math.min(1, Math.max(-1, value));
-}
+const TAU = Math.PI * 2;
 
 function createAnimationState() {
   return {
-    bank: 0,
     elapsed: 0,
     nose: new Vector3(),
     noseQuaternion: new Quaternion(),
-    pitch: 0,
-    pitchHold: 0,
-    rollHold: 0,
+    /** Free lasting roll from Shift, radians. / Свободный крен по Shift, в радианах. */
+    spinRoll: 0,
+    /** Free lasting pitch from Shift, radians. / Свободный тангаж по Shift, в радианах. */
+    spinPitch: 0,
     yaw: 0,
   };
 }
 
 /**
- * Animates the ship every frame. On reaching the sun: through (no steer) or past
- * (with steer); then the ship keeps going forward and the sun is left behind.
- * Каждый кадр анимирует корабль. По достижении солнца: сквозь (без руля) или мимо
- * (с рулём); дальше корабль летит вперёд, а солнце остаётся позади.
+ * Animates the ship every frame: station place, nose yaw, Shift spin, heading.
+ * Sun through / past is decided by `evaluateSunMeeting` from lasting aim.
+ * Каждый кадр анимирует корабль: станция, рыскание носа, Spin по Shift, курс.
+ * Сквозь / мимо решает `evaluateSunMeeting` по постоянному прицелу.
  *
  * Must be called inside the react-three-fiber `<Canvas>`, together with
- * `useFlightSimulation`, which advances `flightMotion`. It sets the flight heading
- * on `flightMotion`, which the star layers use to scroll.
+ * the scene flight clock that advances `flightMotion`.
  * Вызывается только внутри `<Canvas>` из react-three-fiber, вместе с
- * `useFlightSimulation`, который продвигает `flightMotion`. Задаёт направление полёта
- * в `flightMotion`, по которому прокручиваются слои звёзд.
- *
- * @param options.groupRef Outer group that is positioned and scaled in the scene.
- * Внешняя группа, которую размещают и масштабируют в сцене.
- * @param options.attitudeRef Inner group that receives roll, yaw, and pitch.
- * Внутренняя группа, которая получает крен, рысканье и наклон носа.
- * @param options.controls Keyboard state from `useShipControls`.
- * Состояние клавиатуры из `useShipControls`.
- * @param options.setOpacity Fades the hull; comes from `useShipModel`.
- * Меняет прозрачность корпуса; берётся из `useShipModel`.
+ * тиком полёта сцены, который продвигает `flightMotion`.
  */
 export function useShipAnimation({
   attitudeRef,
@@ -60,7 +48,7 @@ export function useShipAnimation({
   setOpacity,
 }: ShipAnimationOptions) {
   const stateRef = useRef(createAnimationState());
-  const aimRef = useRef({ x: 0, y: 0, locked: false });
+  const aimRef = useRef<SunAim>({ x: 0, y: 0 });
 
   useFrame(({ camera, size }, delta) => {
     const group = groupRef.current;
@@ -70,7 +58,7 @@ export function useShipAnimation({
 
     const state = stateRef.current;
     const held = controls.held.current;
-    const attitudeMode = controls.shift.current;
+    const spinMode = controls.shift.current;
     const step = Math.min(delta, flightMotionConfig.maxStep);
     const encounter = flightMotion.encounter;
 
@@ -80,52 +68,56 @@ export function useShipAnimation({
     const flightPhase = parallaxEnabled ? flightMotion.phase : spaceShipView.fixedPhase;
     const visibility = phaseVisibility(flightPhase) * appearance;
 
-    if (attitudeMode) {
-      const attitudeStep = spaceShipControl.attitudeRate * step;
-      state.rollHold = clampUnit(
-        state.rollHold + (Number(held.right) - Number(held.left)) * attitudeStep,
-      );
-      state.pitchHold = clampUnit(
-        state.pitchHold + (Number(held.up) - Number(held.down)) * attitudeStep,
-      );
+    const moveX = Number(held.right) - Number(held.left);
+    const moveY = Number(held.up) - Number(held.down);
+
+    if (spinMode) {
+      // Free hull spin — full turns around roll / pitch; aim stays put.
+      // Свободное вращение корпуса — полные обороты по крену / тангажу; прицел на месте.
+      const spinStep = spaceShipControl.attitudeSpin * step;
+      state.spinRoll = wrap(state.spinRoll + moveX * spinStep, TAU);
+      state.spinPitch = wrap(state.spinPitch + moveY * spinStep, TAU);
+    } else {
+      // Aim only for through / past — hull stays on its screen station.
+      // Только прицел для сквозь / мимо — корпус остаётся на своей станции.
+      const aimStep = spaceShipControl.aimRate * step;
+      aimRef.current.x = clampUnit(aimRef.current.x + moveX * aimStep);
     }
 
-    const steerX = state.rollHold;
-    const steerY = state.pitchHold;
-    const turn = attitudeMode ? 0 : Number(held.right) - Number(held.left);
-
-    if (!aimRef.current.locked) {
-      aimRef.current.x = attitudeMode ? steerX : turn;
-      aimRef.current.y = steerY;
-      if (encounter >= spaceShipControl.passAt) {
-        aimRef.current.locked = true;
+    const meeting = evaluateSunMeeting(
+      encounter,
+      flightMotion.passage,
+      aimRef.current,
+    );
+    if (meeting) {
+      if (flightMotion.resolvePassage(meeting.hits, meeting.missSide) && !meeting.hits) {
+        flightMotion.kickForward(spaceShipControl.dodgeBoost);
       }
     }
 
-    const flyby = sampleFlyby(encounter, aimRef.current);
-    const pitchTarget = clampUnit(steerY + flyby.courseY * spaceShipControl.courseFollow);
-    const yawTarget = clampUnit(turn + flyby.courseX * spaceShipControl.courseFollow);
-    const pitchBlend = 1 - Math.exp(-spaceShipTransform.pitchResponse * step);
-    const bankBlend = 1 - Math.exp(-spaceShipTransform.bankResponse * step);
-
-    state.pitch += (pitchTarget - state.pitch) * pitchBlend;
-    state.bank += (steerX - state.bank) * bankBlend;
-    state.yaw += (yawTarget - state.yaw) * bankBlend;
+    // Without Shift: only the nose yaws; hull is not banked or slid aside.
+    // Без Shift: только нос рыскает; корпус не кренится и не уезжает в сторону.
+    const turn = spinMode ? 0 : moveX;
+    const yawTarget = spinMode ? state.yaw : clampUnit(turn * spaceShipControl.turnYaw);
+    const yawBlend = 1 - Math.exp(-spaceShipTransform.yawResponse * step);
+    state.yaw += (yawTarget - state.yaw) * yawBlend;
 
     cameraView.place(
       group.position,
       camera,
       size,
       spaceShipView.distance,
-      flyby.x,
-      flyby.y,
+      spaceShipView.offsetX,
+      spaceShipView.offsetY,
     );
 
     group.rotation.set(...spaceShipTransform.rotation);
+    // Left key → nose left; right key → nose right.
+    // Влево — нос влево; вправо — нос вправо.
     attitudeRef.current?.rotation.set(
-      -state.bank * spaceShipTransform.bank - flyby.bank,
-      -state.yaw * spaceShipTransform.yaw,
-      -state.pitch * spaceShipTransform.pitch,
+      -state.spinRoll,
+      state.yaw * spaceShipTransform.yaw,
+      -state.spinPitch,
     );
     attitudeRef.current?.updateWorldMatrix(true, false);
 

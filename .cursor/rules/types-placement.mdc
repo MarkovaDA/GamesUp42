@@ -1,0 +1,25 @@
+---
+description: Keep TypeScript types out of services; place them in the module types folder
+alwaysApply: true
+---
+
+# Types live in `types/`, not in services
+
+Never declare `type` or `interface` inside `**/services/**` files.
+
+Put shared and service-owned types in the nearest module `types/` folder (e.g. `Scene/types`, `SpaceShip/types`) and re-export from `types/index.ts`. Services import those types.
+
+```typescript
+// ❌ BAD — type buried in a service
+// services/CameraViewService.ts
+type ViewSize = { width: number; height: number };
+
+// ✅ GOOD — type in types/, service imports it
+// types/camera.ts
+export type ViewSize = { width: number; height: number };
+
+// services/CameraViewService.ts
+import type { ViewSize } from '@/components/Scene/types';
+```
+
+Same rule when adding new services: create or extend `types/` first, then reference from the service.

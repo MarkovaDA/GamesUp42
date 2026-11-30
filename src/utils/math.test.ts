@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { clamp01, lerp, smoothStep, wrap } from '@/utils/math';
+import { clamp01, clampUnit, lerp, smoothStep, wrap } from '@/utils/math';
 
 describe('clamp01', () => {
   it('keeps values inside 0..1', () => {
     expect(clamp01(-2)).toBe(0);
     expect(clamp01(0.4)).toBe(0.4);
     expect(clamp01(3)).toBe(1);
+  });
+});
+
+describe('clampUnit', () => {
+  it('keeps values inside −1…1', () => {
+    expect(clampUnit(-2)).toBe(-1);
+    expect(clampUnit(0.4)).toBe(0.4);
+    expect(clampUnit(3)).toBe(1);
   });
 });
 

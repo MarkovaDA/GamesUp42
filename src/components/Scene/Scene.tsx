@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber';
 import '@/components/Scene/Scene.css';
 
 import { Suspense } from 'react';
+import { FlightClock } from '@/components/Scene/FlightClock';
 import { sceneCamera, sceneGl, sceneLights } from '@/components/Scene/constants';
 import { SpaceShip } from '@/components/SpaceShip/SpaceShip';
 import { StarPath } from '@/components/StarPath/StarPath';
@@ -20,6 +21,7 @@ function Scene() {
           position={sceneLights.sunPosition}
           intensity={sceneLights.sunIntensity}
         />
+        <FlightClock />
         <StarPath />
         <Suspense fallback={null}>
           <SunPlanet />

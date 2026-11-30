@@ -2,13 +2,16 @@ import type {
   FlightHeading,
   FlightMotionConfig,
   MutableFlightHeading,
+  SunPassage,
 } from '@/components/SpaceShip/types';
 import { clamp01 } from '@/utils/math';
 
 /**
- * Shared flight state: speed, engine thrust, distance flown, and heading.
+ * Shared flight state: speed, engine thrust, distance flown, heading,
+ * and how the ship meets the sun (through or past).
  * The ship, the sun, and the star layers all read the same instance.
- * Общее состояние полёта: скорость, тяга двигателя, пройденный путь и направление.
+ * Общее состояние полёта: скорость, тяга двигателя, пройденный путь, направление
+ * и как корабль встречается с солнцем (сквозь или мимо).
  * Корабль, солнце и слои звёзд читают один и тот же экземпляр.
  */
 export class FlightMotionService {
@@ -18,6 +21,9 @@ export class FlightMotionService {
   private currentProgress: number;
   private currentThrust = 0;
   private currentVelocity: number;
+  private sunPassage: SunPassage = 'approach';
+  /** Screen-side the sun flies toward on a past pass (−1 left, +1 right). / Куда уходит солнце при пролёте мимо (−1 влево, +1 вправо). */
+  private pastSlideSide = 0;
   private readonly speedMultiplier: number;
   private readonly startProgress: number;
 
@@ -91,6 +97,24 @@ export class FlightMotionService {
   }
 
   /**
+   * How the ship meets the sun: still approaching, through the disk, or past it.
+   * Locked once at the meeting moment from aim vs sun.
+   * Как корабль встречается с солнцем: ещё сближение, сквозь диск или мимо.
+   * Фиксируется один раз в момент встречи по прицелу и солнцу.
+   */
+  get passage(): SunPassage {
+    return this.sunPassage;
+  }
+
+  /**
+   * Side the sun slides toward after a dodge (−1 left, +1 right). Zero until past.
+   * Сторона, куда уезжает солнце после уворота (−1 влево, +1 вправо). Ноль до past.
+   */
+  get pastSide() {
+    return this.pastSlideSide;
+  }
+
+  /**
    * Turns the boost on or off. Turning it on gives an instant speed kick,
    * so the ship reacts to the key press right away.
    * Включает или выключает ускорение. При включении скорость сразу получает толчок,
@@ -117,6 +141,64 @@ export class FlightMotionService {
     this.direction.x = x;
     this.direction.y = y;
     this.direction.z = z;
+  }
+
+  /**
+   * Locks the sun meeting as through (aim hits disk) or past (miss).
+   * On a miss, `missSide` is where the aim went; the sun slides the other way.
+   * If `missSide` is 0 on a miss, the sun defaults to the right.
+   * Ignored if already locked.
+   * Фиксирует встречу с солнцем как сквозь (прицел в диске) или мимо (промах).
+   * При промахе `missSide` — куда ушёл прицел; солнце уезжает в другую сторону.
+   * Если при промахе `missSide` = 0, солнце по умолчанию уходит вправо.
+   * Повторный вызов после фиксации игнорируется.
+   *
+   * @param hits `true` when aim overlaps the sun disk.
+   * `true`, если прицел пересекает диск солнца.
+   * @param missSide Sign of aim − sun on X when missing (−1 / 0 / +1).
+   * Знак прицел − солнце по X при промахе (−1 / 0 / +1).
+   */
+  resolvePassage(hits: boolean, missSide = 0) {
+    if (this.sunPassage !== 'approach') {
+      return false;
+    }
+
+    this.sunPassage = hits ? 'through' : 'past';
+    if (hits) {
+      this.pastSlideSide = 0;
+    } else if (missSide < 0) {
+      this.pastSlideSide = 1;
+    } else if (missSide > 0) {
+      this.pastSlideSide = -1;
+    } else {
+      this.pastSlideSide = 1;
+    }
+    return true;
+  }
+
+  /**
+   * Instant forward speed kick — used when a past pass locks.
+   * Мгновенный толчок вперёд — в момент фиксации пролёта мимо.
+   */
+  kickForward(amount = 1) {
+    const kick = this.config.boostSpeed * this.config.boostKick * amount;
+    this.currentVelocity = Math.max(this.currentVelocity, kick);
+  }
+
+  /**
+   * Restarts cruise, encounter, and sun passage from the beginning.
+   * Сбрасывает крейсер, встречу с солнцем и проход к началу.
+   */
+  reset() {
+    this.accelerating = false;
+    this.currentProgress = this.startProgress;
+    this.currentThrust = 0;
+    this.currentVelocity = this.config.cruiseSpeed;
+    this.sunPassage = 'approach';
+    this.pastSlideSide = 0;
+    this.direction.x = 0;
+    this.direction.y = 0;
+    this.direction.z = -1;
   }
 
   /**

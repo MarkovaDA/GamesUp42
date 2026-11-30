@@ -6,9 +6,11 @@ export type {
 } from '@/components/SpaceShip/types/controls';
 
 export type {
+  AimPoint,
   FlightHeading,
   FlightMotionConfig,
-  FlybyAim,
-  FlybySample,
   MutableFlightHeading,
+  SunAim,
+  SunMeetingDecision,
+  SunPassage,
 } from '@/components/SpaceShip/types/flight';

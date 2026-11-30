@@ -13,42 +13,34 @@ export const spaceShipView = {
 };
 
 /**
- * Flyby: reach the sun → through (aim 0) or past (steered) → keep going forward.
- * The sun is left behind on its own.
- * Пролёт: к солнцу → сквозь (прицел 0) или мимо (руль) → дальше вперёд.
- * Солнце остаётся позади само.
+ * Straight aim meets the sun (through). Side aim passes by.
+ * Hull stays on its screen station; left/right only yaw the nose.
+ * Прямой прицел встречает солнце (сквозь). Боковой — мимо.
+ * Корпус остаётся на станции; влево/вправо только рыскают носом.
  */
 export const spaceShipControl = {
   speed: 1.2,
-  attitudeRate: 1.5,
-
-  /** Encounter progress when the ship meets the sun. / Прогресс encounter в момент встречи с солнцем. */
-  passAt: 0.55,
-  /** Encounter progress when the ship has cleared the sun. / Прогресс encounter, когда корабль вышел из зоны солнца. */
-  exitAt: 0.78,
-
-  /** Sun disk on screen — keep in sync with `sunView` offsets. / Диск солнца на экране — в синхроне со смещениями `sunView`. */
-  passX: 0.88,
-  passY: 0.84,
-  /** Just beyond the sun, still on screen. / Чуть за солнцем, ещё на экране. */
-  exitX: 0.96,
-  exitY: 0.9,
-  /** Forward seat after the pass. / Точка впереди после пролёта. */
-  cruiseX: 0.22,
-  cruiseY: -0.12,
-
-  /** Full steering shifts the path this far from the sun center. / Полный руль уводит путь на столько от центра солнца. */
-  aimSpread: 0.45,
-  flybyBank: 0.16,
-  courseFollow: 0.25,
+  /** Shift+arrows spin rate: full turn in about 1.2s. / Скорость Spin по Shift: полный оборот ~1.2с. */
+  attitudeSpin: 5.2,
+  /** How fast left/right build lasting sun aim. / Как быстро влево/вправо набирают прицел на солнце. */
+  aimRate: 3.2,
+  /** Forward speed kick factor on a past pass. / Множитель толчка вперёд при пролёте мимо. */
+  dodgeBoost: 2.4,
+  /**
+   * Aim spread for through / past — does not move the hull on screen.
+   * Разброс прицела для сквозь / мимо — корпус на экране не сдвигает.
+   */
+  aimSpreadX: 1.15,
+  aimSpreadY: 0.9,
+  /** How strongly left/right turn the nose while held. / Насколько сильно влево/вправо крутят нос, пока клавиша зажата. */
+  turnYaw: 1,
 };
 
 export const spaceShipTransform = {
   rotation: [0, -Math.PI / 2, 0] as [number, number, number],
-  pitch: 0.7,
-  yaw: 0.6,
-  bank: 0.5,
-  pitchResponse: 8,
-  bankResponse: 8,
+  /** Nose yaw amplitude when turning left/right. / Амплитуда рыскания носа при влево/вправо. */
+  yaw: 0.7,
+  /** Smooth nose yaw follow for left/right. / Плавное рыскание носа по влево/вправо. */
+  yawResponse: 8,
   scale: 0.28,
 };

@@ -16,10 +16,10 @@ function prepareSunTexture(texture: Texture) {
 }
 
 /**
- * The sun grows as the ship approaches, then stays behind after the ship
- * flies through it or past it.
- * Солнце растёт при приближении корабля и остаётся позади после пролёта
- * сквозь него или мимо.
+ * The sun grows on approach. Through: flares, then vanishes.
+ * Past: slides aside past the ship and falls behind.
+ * Солнце растёт при сближении. Сквозь: вспышка и исчезновение.
+ * Мимо: пролетает сбоку мимо корабля и уходит назад.
  */
 export function SunPlanet() {
   const loadedTexture = useLoader(TextureLoader, '/sun.png?v=2');

@@ -13,5 +13,12 @@ export const sceneLights = {
   sunIntensity: 2.2,
 };
 
-/** Temporary switch. Set to true to bring the depth scroll back. */
+/**
+ * Depth parallax for star layers and ship cycle fade.
+ * Off: stars share one scroll speed; ship uses `spaceShipView.fixedPhase` for opacity.
+ * On: nearer star shells move faster; ship opacity follows `flightMotion.phase`.
+ * Глубинный параллакс слоёв звёзд и цикл прозрачности корабля.
+ * Выкл: звёзды с одной скоростью; корабль берёт opacity из `spaceShipView.fixedPhase`.
+ * Вкл: ближние оболочки быстрее; opacity корабля идёт по `flightMotion.phase`.
+ */
 export const parallaxEnabled = false;

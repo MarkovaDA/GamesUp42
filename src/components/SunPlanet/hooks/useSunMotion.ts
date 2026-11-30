@@ -2,23 +2,16 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { type Group, type Mesh, type SpriteMaterial } from 'three';
 import { cameraView } from '@/components/Scene/services';
-import { spaceShipControl } from '@/components/SpaceShip/constants';
 import { flightMotion } from '@/components/SpaceShip/services';
-import {
-  coronaUniforms,
-  sunApproach,
-  sunView,
-} from '@/components/SunPlanet/materials';
 import { SUN_SPIN } from '@/components/SunPlanet/constants';
-import { clamp01, lerp, smoothStep } from '@/utils/math';
+import { coronaUniforms } from '@/components/SunPlanet/materials';
+import { sampleSunApproach } from '@/components/SunPlanet/utils/approach';
 
 /**
- * While the ship approaches, the sun stays put and grows. After the ship flies
- * through or past it, the sun is left behind: it slides down behind the ship,
- * shrinks, and recedes into the distance.
- * Пока корабль приближается, солнце стоит на месте и растёт. После пролёта
- * сквозь него или мимо солнце остаётся позади: уходит вниз за корабль,
- * уменьшается и уходит вдаль.
+ * Sun grows on approach. Through: flares, then vanishes.
+ * Past: slides aside past the ship and falls behind.
+ * Солнце растёт при сближении. Сквозь: вспышка и исчезновение.
+ * Мимо: уезжает сбоку мимо корабля и уходит назад.
  */
 export function useSunMotion() {
   const groupRef = useRef<Group>(null);
@@ -30,37 +23,26 @@ export function useSunMotion() {
       return;
     }
 
-    const passage = flightMotion.encounter;
-    const meetAt = spaceShipControl.passAt;
-    const clearAt = spaceShipControl.exitAt;
-    const grow = smoothStep(clamp01(passage / meetAt));
-    // Start leaving behind only after the ship has cleared the sun.
-    // Уходить назад только после того, как корабль вышел из зоны солнца.
-    const leftBehind =
-      passage <= clearAt
-        ? 0
-        : smoothStep(clamp01((passage - clearAt) / (1 - clearAt)));
-    const departure = 1 - (1 - leftBehind) ** 3;
-    const scale = lerp(
-      lerp(1, sunApproach.maxScale, grow),
-      sunApproach.behindScale,
-      departure,
+    const sun = sampleSunApproach(
+      flightMotion.encounter,
+      flightMotion.passage,
+      flightMotion.pastSide,
     );
-    const distance = lerp(sunView.distance, sunApproach.behindDistance, departure);
 
     cameraView.place(
       groupRef.current.position,
       camera,
       size,
-      distance,
-      lerp(sunView.offsetX, sunApproach.behindX, departure),
-      lerp(sunView.offsetY, sunApproach.behindY, departure),
+      sun.distance,
+      sun.offsetX,
+      sun.offsetY,
     );
 
-    groupRef.current.scale.setScalar(scale);
+    groupRef.current.scale.setScalar(sun.scale);
+    groupRef.current.visible = sun.inFrame;
 
     coronaUniforms.uTime.value = clock.elapsedTime;
-    coronaUniforms.uIntensity.value = 1 + grow * (1 - departure) * sunApproach.glow;
+    coronaUniforms.uIntensity.value = sun.intensity;
 
     if (coronaRef.current) {
       coronaRef.current.quaternion.copy(camera.quaternion);
@@ -68,6 +50,7 @@ export function useSunMotion() {
 
     if (sunMaterialRef.current) {
       sunMaterialRef.current.rotation = clock.elapsedTime * SUN_SPIN;
+      sunMaterialRef.current.opacity = sun.opacity;
     }
   });
 

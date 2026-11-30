@@ -24,22 +24,31 @@ export type FlightMotionConfig = Readonly<{
   thrustFall: number;
   /** Distance flown before the ship has passed the sun, in progress units. / Пройденный путь до пролёта мимо солнца, в единицах progress. */
   approachDistance: number;
+  /** Encounter progress when the ship meets the sun. / Прогресс encounter в момент встречи с солнцем. */
+  passAt: number;
   flightCycle: number;
   starFlow: number;
   starBoost: number;
 }>;
 
-/** Steering aim that chooses through the sun (0) or past it (±1). / Прицел рулём: сквозь солнце (0) или мимо (±1). */
-export type FlybyAim = {
-  x?: number;
-  y?: number;
-};
+/** How the ship meets the sun. / Как корабль встречается с солнцем. */
+export type SunPassage = 'approach' | 'through' | 'past';
 
-export type FlybySample = {
-  bank: number;
-  courseX: number;
-  courseY: number;
-  progress: number;
+/** Lasting sun aim (−1…1). Zero aims at the disk; side aim passes by. / Постоянный прицел на солнце (−1…1). Ноль — в диск; в сторону — мимо. */
+export type SunAim = {
   x: number;
   y: number;
+};
+
+/** Screen-space aim point used for through / past. / Экранная точка прицела для сквозь / мимо. */
+export type AimPoint = {
+  x: number;
+  y: number;
+};
+
+/** Result of checking aim against the sun at the meeting moment. / Результат проверки прицела по солнцу в момент встречи. */
+export type SunMeetingDecision = {
+  hits: boolean;
+  /** Sign of aim − sun on X (−1 / 0 / +1). / Знак прицел − солнце по X (−1 / 0 / +1). */
+  missSide: number;
 };

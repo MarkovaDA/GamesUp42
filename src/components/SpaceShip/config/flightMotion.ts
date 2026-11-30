@@ -8,14 +8,16 @@ export const flightMotionConfig = {
   duration: 2.6,
   cruiseAcceleration: 0.4,
   deceleration: 2.6,
-  cruiseSpeed: 0.05,
+  cruiseSpeed: 0.08,
   boostSpeed: 3.4,
   boostAcceleration: 2.2,
   boostKick: 0.15,
   thrustRise: 2.2,
   thrustFall: 2.4,
-  /** Distance flown for the whole sun pass; ~25s at cruise, a few seconds with boost. / Путь на весь пролёт солнца; ~25с на крейсере, несколько секунд с ускорением. */
-  approachDistance: 0.6,
+  /** Distance flown for the whole sun pass; ~15s at cruise to dodge, faster with boost. / Путь на весь пролёт; ~15с на крейсере, чтобы успеть увернуться, быстрее с ускорением. */
+  approachDistance: 0.9,
+  /** Encounter progress when the ship meets the sun. / Прогресс encounter в момент встречи с солнцем. */
+  passAt: 0.62,
   flightCycle: 9,
   starFlow: 42,
   starBoost: 2.6,

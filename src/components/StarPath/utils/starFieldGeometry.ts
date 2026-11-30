@@ -1,8 +1,6 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 import { starBand, starPalette } from '@/components/StarPath/constants';
-
-type Point3 = { x: number; y: number; z: number };
-type Color3 = { r: number; g: number; b: number };
+import type { Color3, Point3 } from '@/components/StarPath/types';
 
 /**
  * Builds a point cloud: milky-way band + sparse sphere fill.

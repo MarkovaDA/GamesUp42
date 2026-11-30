@@ -1,9 +1,5 @@
 import { Vector3, type Camera, type PerspectiveCamera } from 'three';
-
-type ViewSize = {
-  width: number;
-  height: number;
-};
+import type { ViewSize } from '@/components/Scene/types';
 
 /**
  * Places scene objects in the camera frustum by distance and screen offsets.

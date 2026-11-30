@@ -51,4 +51,64 @@ describe('FlightMotionService', () => {
       (flightMotionConfig.cruiseSpeed * flightMotionConfig.maxStep) / flightMotionConfig.duration;
     expect(service.progress - before).toBeCloseTo(expected, 6);
   });
+
+  it('locks through or past once from coordinate overlap', () => {
+    const service = createService();
+    expect(service.passage).toBe('approach');
+
+    service.resolvePassage(true);
+    expect(service.passage).toBe('through');
+
+    service.resolvePassage(false);
+    expect(service.passage).toBe('through');
+  });
+
+  it('locks past when coordinates miss the sun', () => {
+    const service = createService();
+    expect(service.resolvePassage(false, 1)).toBe(true);
+    expect(service.passage).toBe('past');
+    expect(service.pastSide).toBe(-1);
+    expect(service.resolvePassage(false, 1)).toBe(false);
+  });
+
+  it('kicks forward speed for a dodge shove', () => {
+    const service = createService();
+    const before = service.velocity;
+    service.kickForward(2);
+    expect(service.velocity).toBeGreaterThan(before);
+    expect(service.velocity).toBeCloseTo(
+      flightMotionConfig.boostSpeed * flightMotionConfig.boostKick * 2,
+    );
+  });
+
+  it('slides the sun opposite the dodge side on a past pass', () => {
+    const leftDodge = createService();
+    leftDodge.resolvePassage(false, -1);
+    expect(leftDodge.pastSide).toBe(1);
+
+    const rightDodge = createService();
+    rightDodge.resolvePassage(false, 1);
+    expect(rightDodge.pastSide).toBe(-1);
+  });
+
+  it('defaults past sun slide to the right when missSide is zero', () => {
+    const service = createService();
+    service.resolvePassage(false, 0);
+    expect(service.passage).toBe('past');
+    expect(service.pastSide).toBe(1);
+  });
+
+  it('resets encounter and passage to the start', () => {
+    const service = createService();
+    service.resolvePassage(true);
+    for (let i = 0; i < 120; i += 1) service.update(frame);
+    expect(service.encounter).toBeGreaterThan(0);
+    expect(service.passage).toBe('through');
+
+    service.reset();
+    expect(service.encounter).toBe(0);
+    expect(service.passage).toBe('approach');
+    expect(service.pastSide).toBe(0);
+    expect(service.velocity).toBe(flightMotionConfig.cruiseSpeed);
+  });
 });

@@ -7,6 +7,14 @@ export function clamp01(value: number) {
 }
 
 /**
+ * Limits a value to the −1…1 range.
+ * Ограничивает значение диапазоном −1…1.
+ */
+export function clampUnit(value: number) {
+  return Math.min(1, Math.max(-1, value));
+}
+
+/**
  * Wraps `value` into `[0, span)` (works for negatives too).
  * Заворачивает `value` в `[0, span)` (включая отрицательные).
  */
