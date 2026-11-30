@@ -15,7 +15,10 @@ export const starBand = {
 export type StarPaletteEntry = [weight: number, r: number, g: number, b: number];
 
 export const starPalette: StarPaletteEntry[] = [
-  [0.62, 0.96, 0.97, 1],
-  [0.22, 0.78, 0.62, 1],
-  [0.16, 0.86, 0.72, 1],
+  [0.34, 0.96, 0.97, 1],
+  [0.16, 0.78, 0.62, 1],
+  [0.12, 0.86, 0.72, 1],
+  [0.14, 1, 1, 1],
+  [0.12, 0.74, 0.36, 1],
+  [0.12, 1, 0.58, 0.8],
 ];
