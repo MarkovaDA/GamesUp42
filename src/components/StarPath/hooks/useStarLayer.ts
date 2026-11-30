@@ -6,7 +6,7 @@ import { flightMotion } from '@/components/SpaceShip/services';
 import { createStarFieldMaterial } from '@/components/StarPath/materials';
 import type { StarLayerSpec } from '@/components/StarPath/types';
 import { createStarFieldGeometry } from '@/components/StarPath/utils';
-import { parallaxEnabled } from '@/components/Scene/constants';
+import { parallaxEnabled } from '@/components/Scene';
 import { wrap } from '@/utils/math';
 
 /**

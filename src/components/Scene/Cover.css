@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap');
+
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  background: transparent;
+}
+
+.cover-open {
+  pointer-events: none;
+}
+
+.cover-curtain {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  transition: transform var(--cover-open-ms, 1200ms) cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.cover-curtain-left {
+  box-shadow: 1px 0 0 #000;
+}
+
+.cover-curtain-right {
+  box-shadow: -1px 0 0 #000;
+}
+
+.cover-open .cover-curtain-left {
+  transform: translateX(-100%);
+}
+
+.cover-open .cover-curtain-right {
+  transform: translateX(100%);
+}
+
+.cover-title {
+  position: absolute;
+  top: 50%;
+  margin: 0;
+  color: #fff;
+  font-family: 'Cinzel Decorative', 'Palatino Linotype', Palatino, serif;
+  font-weight: 700;
+  font-size: clamp(3.5rem, 10vw, 8rem);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.cover-curtain-left .cover-title {
+  left: 100%;
+  transform: translate(-50%, -50%);
+}
+
+.cover-curtain-right .cover-title {
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-curtain {
+    transition: none;
+  }
+}

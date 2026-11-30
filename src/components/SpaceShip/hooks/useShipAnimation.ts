@@ -11,8 +11,7 @@ import { flightMotionConfig } from '@/components/SpaceShip/config';
 import { flightMotion } from '@/components/SpaceShip/services';
 import { evaluateSunMeeting, phaseVisibility } from '@/components/SpaceShip/utils';
 import type { ShipAnimationOptions, SunAim } from '@/components/SpaceShip/types';
-import { cameraView } from '@/components/Scene/services';
-import { parallaxEnabled } from '@/components/Scene/constants';
+import { cameraView, parallaxEnabled } from '@/components/Scene';
 import { clampUnit, wrap } from '@/utils/math';
 
 const TAU = Math.PI * 2;
@@ -93,6 +92,7 @@ export function useShipAnimation({
       if (flightMotion.resolvePassage(meeting.hits, meeting.missSide) && !meeting.hits) {
         flightMotion.kickForward(spaceShipControl.dodgeBoost);
       }
+
     }
 
     // Without Shift: only the nose yaws; hull is not banked or slid aside.
@@ -127,6 +127,7 @@ export function useShipAnimation({
         attitudeRef.current.getWorldQuaternion(state.noseQuaternion),
       );
     }
+
     flightMotion.setHeading(state.nose.x, state.nose.y, state.nose.z);
 
     group.scale.setScalar(spaceShipTransform.scale * appearance);

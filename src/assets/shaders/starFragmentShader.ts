@@ -8,6 +8,7 @@ export const starFragmentShader = /* glsl */ `
     if (alpha < 0.04) {
       discard;
     }
+
     gl_FragColor = vec4(vColor * uBrightness, alpha * 0.88);
   }
 `;

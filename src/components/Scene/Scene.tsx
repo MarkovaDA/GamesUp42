@@ -12,7 +12,7 @@ import { SunPlanet } from '@/components/SunPlanet/SunPlanet';
  * Sky scene with a star path, the sun, and a spaceship.
  * Сцена неба: звёздный путь, солнце и космический корабль.
  */
-function Scene() {
+export function Scene() {
   return (
     <div className="scene-frame">
       <Canvas className="scene" camera={sceneCamera} gl={sceneGl}>
@@ -31,5 +31,3 @@ function Scene() {
     </div>
   );
 }
-
-export default Scene;
