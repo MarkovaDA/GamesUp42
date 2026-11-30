@@ -5,13 +5,9 @@ import { flightMotionConfig } from '@/components/SpaceShip/config';
 import { flightMotion } from '@/components/SpaceShip/services';
 import { createStarFieldMaterial } from '@/components/StarPath/materials';
 import type { StarLayerSpec } from '@/components/StarPath/types';
-import { parallaxEnabled } from '@/constants/parallax';
-import { createStarfieldGeometry } from '@/utils/starfield';
-
-function wrap(value: number, span: number) {
-  const next = value % span;
-  return next < 0 ? next + span : next;
-}
+import { createStarFieldGeometry } from '@/components/StarPath/utils';
+import { parallaxEnabled } from '@/components/Scene/constants';
+import { wrap } from '@/utils/math';
 
 /**
  * Builds one star shell and scrolls it forever against the ship's heading.
@@ -27,7 +23,7 @@ export function useStarLayer(layer: StarLayerSpec) {
   const pointsRef = useRef<Points>(null);
   const materialRef = useRef<ShaderMaterial>(null);
   const geometry = useMemo(
-    () => createStarfieldGeometry(layer.count, layer.radius, layer.size),
+    () => createStarFieldGeometry(layer.count, layer.radius, layer.size),
     [layer],
   );
   const material = useMemo(
@@ -41,19 +37,18 @@ export function useStarLayer(layer: StarLayerSpec) {
   );
 
   useFrame(({ camera, clock }, delta) => {
-    const offset = materialRef.current?.uniforms.uOffset?.value as Vector3 | undefined;
-    const span = materialRef.current?.uniforms.uSpan?.value as number | undefined;
+    const uniforms = materialRef.current?.uniforms;
+    const offset = uniforms?.uOffset?.value as Vector3 | undefined;
+    const span = uniforms?.uSpan?.value as number | undefined;
 
-    if (offset && span) {
+    if (offset && span != null) {
       const step = Math.min(delta, flightMotionConfig.maxStep);
-      const thrust = flightMotion.thrust;
-      const velocity = flightMotion.velocity;
       const layerSpeed = parallaxEnabled ? layer.speed : 1;
       const flow =
         flightMotionConfig.starFlow *
         layerSpeed *
-        velocity *
-        (1 + thrust * flightMotionConfig.starBoost) *
+        flightMotion.velocity *
+        (1 + flightMotion.thrust * flightMotionConfig.starBoost) *
         step;
       const course = flightMotion.heading;
 

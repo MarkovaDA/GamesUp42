@@ -12,3 +12,6 @@ export const sceneLights = {
   sunPosition: [4, 6, 8] as [number, number, number],
   sunIntensity: 2.2,
 };
+
+/** Temporary switch. Set to true to bring the depth scroll back. */
+export const parallaxEnabled = false;

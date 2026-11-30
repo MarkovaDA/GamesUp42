@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clamp01, lerp, smoothStep } from '@/utils/math';
+import { clamp01, lerp, smoothStep, wrap } from '@/utils/math';
 
 describe('clamp01', () => {
   it('keeps values inside 0..1', () => {
@@ -29,5 +29,15 @@ describe('smoothStep', () => {
     expect(smoothStep(1)).toBe(1);
     expect(smoothStep(2)).toBe(1);
     expect(smoothStep(0.25) + smoothStep(0.75)).toBeCloseTo(1);
+  });
+});
+
+describe('wrap', () => {
+  it('folds values into [0, span)', () => {
+    expect(wrap(0, 10)).toBe(0);
+    expect(wrap(10, 10)).toBe(0);
+    expect(wrap(12, 10)).toBe(2);
+    expect(wrap(-1, 10)).toBe(9);
+    expect(wrap(-12, 10)).toBe(8);
   });
 });

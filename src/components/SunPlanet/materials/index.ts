@@ -1,5 +1,5 @@
 import { AdditiveBlending, DoubleSide } from 'three';
-import { CORONA_SCALE, SUN_DISK_FRACTION, SUN_SCALE } from '@/constants/sun';
+import { CORONA_SCALE, SUN_DISK_FRACTION, SUN_SCALE } from '@/components/SunPlanet/constants';
 import { coronaFragmentShader } from '@/assets/shaders/coronaFragmentShader';
 import { coronaVertexShader } from '@/assets/shaders/coronaVertexShader';
 

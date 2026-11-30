@@ -1,11 +1,7 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
-import {
-  Vector3,
-  type Group,
-  type Mesh,
-  type SpriteMaterial,
-} from 'three';
+import { useRef } from 'react';
+import { type Group, type Mesh, type SpriteMaterial } from 'three';
+import { cameraView } from '@/components/Scene/services';
 import { spaceShipControl } from '@/components/SpaceShip/constants';
 import { flightMotion } from '@/components/SpaceShip/services';
 import {
@@ -13,9 +9,8 @@ import {
   sunApproach,
   sunView,
 } from '@/components/SunPlanet/materials';
-import { SUN_SPIN } from '@/constants/sun';
+import { SUN_SPIN } from '@/components/SunPlanet/constants';
 import { clamp01, lerp, smoothStep } from '@/utils/math';
-import { placeInCameraView } from '@/utils/view';
 
 /**
  * While the ship approaches, the sun stays put and grows. After the ship flies
@@ -29,9 +24,6 @@ export function useSunMotion() {
   const groupRef = useRef<Group>(null);
   const coronaRef = useRef<Mesh>(null);
   const sunMaterialRef = useRef<SpriteMaterial>(null);
-  const forward = useMemo(() => new Vector3(), []);
-  const right = useMemo(() => new Vector3(), []);
-  const up = useMemo(() => new Vector3(), []);
 
   useFrame(({ camera, size, clock }) => {
     if (!groupRef.current) {
@@ -56,18 +48,13 @@ export function useSunMotion() {
     );
     const distance = lerp(sunView.distance, sunApproach.behindDistance, departure);
 
-    placeInCameraView(
+    cameraView.place(
       groupRef.current.position,
       camera,
       size,
       distance,
       lerp(sunView.offsetX, sunApproach.behindX, departure),
       lerp(sunView.offsetY, sunApproach.behindY, departure),
-      {
-        forward,
-        right,
-        up,
-      },
     );
 
     groupRef.current.scale.setScalar(scale);

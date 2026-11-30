@@ -1,17 +1,27 @@
 import { BufferAttribute, BufferGeometry } from 'three';
-import { BAND_FRACTION, BAND_SPREAD, BAND_TILT, STAR_PALETTE } from '@/constants/starfield';
+import { starBand, starPalette } from '@/components/StarPath/constants';
 
-// TODO: refactor and remove
-export function createStarfieldGeometry(count = 14000, radius = 90, sizeScale = 1) {
+type Point3 = { x: number; y: number; z: number };
+type Color3 = { r: number; g: number; b: number };
+
+/**
+ * Builds a point cloud: milky-way band + sparse sphere fill.
+ * Собирает облако точек: полоса Млечного Пути + редкая сферическая заливка.
+ *
+ * @param count Star count. / Число звёзд.
+ * @param radius Shell radius. / Радиус оболочки.
+ * @param sizeScale Per-layer size multiplier. / Множитель размера слоя.
+ */
+export function createStarFieldGeometry(count = 14000, radius = 90, sizeScale = 1) {
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const pixelRatio = Math.max(window.devicePixelRatio || 1, 1);
 
   for (let i = 0; i < count; i++) {
-    const inBand = i < count * BAND_FRACTION;
+    const inBand = i < count * starBand.fraction;
     const point = inBand ? bandPoint(radius) : spherePoint(radius);
-    const color = starColor();
+    const color = pickStarColor();
 
     positions[i * 3] = point.x;
     positions[i * 3 + 1] = point.y;
@@ -29,13 +39,13 @@ export function createStarfieldGeometry(count = 14000, radius = 90, sizeScale = 
   return geometry;
 }
 
-function bandPoint(radius: number) {
+function bandPoint(radius: number): Point3 {
   const angle = Math.random() * Math.PI * 2;
-  const spread = (Math.random() - 0.5) * radius * BAND_SPREAD;
+  const spread = (Math.random() - 0.5) * radius * starBand.spread;
   const y = spread;
   const z = Math.sin(angle) * radius;
-  const cos = Math.cos(BAND_TILT);
-  const sin = Math.sin(BAND_TILT);
+  const cos = Math.cos(starBand.tilt);
+  const sin = Math.sin(starBand.tilt);
 
   return {
     x: Math.cos(angle) * radius,
@@ -44,7 +54,7 @@ function bandPoint(radius: number) {
   };
 }
 
-function spherePoint(radius: number) {
+function spherePoint(radius: number): Point3 {
   const theta = Math.random() * Math.PI * 2;
   const phi = Math.acos(2 * Math.random() - 1);
   const sinPhi = Math.sin(phi);
@@ -56,12 +66,12 @@ function spherePoint(radius: number) {
   };
 }
 
-function starColor() {
+function pickStarColor(): Color3 {
   const roll = Math.random();
   let cursor = 0;
-  let chosen = STAR_PALETTE[0];
+  let chosen = starPalette[0];
 
-  for (const entry of STAR_PALETTE) {
+  for (const entry of starPalette) {
     cursor += entry[0];
     if (roll <= cursor) {
       chosen = entry;

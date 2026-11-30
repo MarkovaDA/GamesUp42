@@ -11,8 +11,8 @@ import { flightMotionConfig } from '@/components/SpaceShip/config';
 import { flightMotion } from '@/components/SpaceShip/services';
 import { phaseVisibility, sampleFlyby } from '@/components/SpaceShip/utils';
 import type { ShipAnimationOptions } from '@/components/SpaceShip/types';
-import { parallaxEnabled } from '@/constants/parallax';
-import { placeInCameraView } from '@/utils/view';
+import { cameraView } from '@/components/Scene/services';
+import { parallaxEnabled } from '@/components/Scene/constants';
 
 function clampUnit(value: number) {
   return Math.min(1, Math.max(-1, value));
@@ -22,14 +22,11 @@ function createAnimationState() {
   return {
     bank: 0,
     elapsed: 0,
-    forward: new Vector3(),
     nose: new Vector3(),
     noseQuaternion: new Quaternion(),
     pitch: 0,
     pitchHold: 0,
-    right: new Vector3(),
     rollHold: 0,
-    up: new Vector3(),
     yaw: 0,
   };
 }
@@ -115,14 +112,13 @@ export function useShipAnimation({
     state.bank += (steerX - state.bank) * bankBlend;
     state.yaw += (yawTarget - state.yaw) * bankBlend;
 
-    placeInCameraView(
+    cameraView.place(
       group.position,
       camera,
       size,
       spaceShipView.distance,
       flyby.x,
       flyby.y,
-      state,
     );
 
     group.rotation.set(...spaceShipTransform.rotation);

@@ -7,6 +7,15 @@ export function clamp01(value: number) {
 }
 
 /**
+ * Wraps `value` into `[0, span)` (works for negatives too).
+ * Заворачивает `value` в `[0, span)` (включая отрицательные).
+ */
+export function wrap(value: number, span: number) {
+  const next = value % span;
+  return next < 0 ? next + span : next;
+}
+
+/**
  * Linear interpolation between two values.
  * Линейная интерполяция между двумя значениями.
  *

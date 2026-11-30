@@ -1,5 +1,5 @@
+import { starLayers } from '@/components/StarPath/constants';
 import { useStarLayer } from '@/components/StarPath/hooks';
-import { starLayers } from '@/components/StarPath/layers';
 import type { StarLayerProps } from '@/components/StarPath/types';
 
 function StarLayer({ layer }: StarLayerProps) {
