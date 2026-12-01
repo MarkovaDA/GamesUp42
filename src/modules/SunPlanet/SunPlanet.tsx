@@ -22,7 +22,10 @@ function prepareSunTexture(texture: Texture) {
  * Мимо: пролетает сбоку мимо корабля и уходит назад.
  */
 export function SunPlanet() {
-  const loadedTexture = useLoader(TextureLoader, '/sun.png?v=3');
+  const loadedTexture = useLoader(
+    TextureLoader,
+    `${import.meta.env.BASE_URL}sun.png?v=3`,
+  );
   const sunTexture = useMemo(() => prepareSunTexture(loadedTexture), [loadedTexture]);
   const { groupRef, coronaRef, sunMaterialRef } = useSunMotion();
 
