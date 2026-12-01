@@ -19,7 +19,7 @@ type ViewSize = { width: number; height: number };
 export type ViewSize = { width: number; height: number };
 
 // services/CameraViewService.ts
-import type { ViewSize } from '@/components/Scene/types';
+import type { ViewSize } from '@/modules/Scene/types';
 ```
 
 Same rule when adding new services: create or extend `types/` first, then reference from the service.

@@ -1,6 +1,6 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Cover, Scene, SpaceMusic } from '@/components/Scene';
+import { Cover, Scene, SpaceMusic } from '@/modules/Scene';
 import '@/index.css';
 
 function App() {
