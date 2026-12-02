@@ -6,13 +6,14 @@ import { FlightClock } from '@/modules/Scene/components/FlightClock';
 import { sceneCamera, sceneGl, sceneLights } from '@/modules/Scene/constants';
 import { ControlHints, SpaceShip } from '@/modules/SpaceShip';
 import { useShipControls } from '@/modules/SpaceShip/hooks';
+import { RandomPlanet } from '@/modules/RandomPlanet';
 import { StarPath } from '@/modules/StarPath/StarPath';
 import { SunPlanet } from '@/modules/SunPlanet/SunPlanet';
 
 /**
- * Sky scene with a star path, the sun, and a spaceship.
+ * Sky scene with a star path, the sun, passing planets, and a spaceship.
  * The frame takes keyboard focus on its own, so the ship flies without a click.
- * Сцена неба: звёздный путь, солнце и космический корабль.
+ * Сцена неба: звёздный путь, солнце, пролетающие планеты и космический корабль.
  * Рамка сама забирает фокус клавиатуры, поэтому корабль летит без клика.
  */
 export function Scene() {
@@ -57,6 +58,7 @@ export function Scene() {
         />
         <FlightClock />
         <StarPath />
+        <RandomPlanet />
         <Suspense fallback={null}>
           <SunPlanet />
           <SpaceShip controls={controls} />
