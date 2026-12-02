@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planetLook, planetOrbit, planetSchedule, planetView } from '@/modules/RandomPlanet/constants';
+import { planetLook, planetOrbit, planetRing, planetSchedule, planetView } from '@/modules/RandomPlanet/constants';
 import { planetForSlot, planetScheduleOrigin, planetSpec } from '@/modules/RandomPlanet/utils/schedule';
 
 describe('planet schedule', () => {
@@ -114,6 +114,21 @@ describe('planet schedule', () => {
 
     const spread = Math.max(...flats) - Math.min(...flats);
     expect(spread).toBeGreaterThan((planetOrbit.maxFlatten - planetOrbit.minFlatten) * 0.4);
+  });
+
+  it('gives rings only to some planets', () => {
+    const specs = Array.from({ length: 24 }, (_, index) => planetSpec(index, 0));
+    const ringed = specs.filter((spec) => spec.ringOuter > 0);
+
+    expect(ringed.length).toBeGreaterThan(2);
+    expect(ringed.length).toBeLessThan(specs.length - 2);
+
+    for (const spec of ringed) {
+      expect(spec.ringOuter).toBeGreaterThanOrEqual(planetRing.minOuter);
+      expect(spec.ringOuter).toBeLessThanOrEqual(planetRing.maxOuter);
+      expect(spec.ringTilt).toBeGreaterThanOrEqual(planetRing.minTilt);
+      expect(spec.ringTilt).toBeLessThanOrEqual(planetRing.maxTilt);
+    }
   });
 
   it('picks a different size for each planet inside the range', () => {

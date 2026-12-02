@@ -1,7 +1,9 @@
 export {
+  planetGlow,
   planetHit,
   planetLook,
   planetOrbit,
+  planetRing,
   planetSchedule,
   planetSlots,
   planetSphere,

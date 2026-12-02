@@ -5,25 +5,26 @@
  * Lead и trail — отрезки пути `flightMotion.progress`.
  */
 export const planetView = {
-  distance: 220,
+  distance: 480,
   nearDistance: 56,
-  behindDistance: 700,
-  /** Progress before the planet is nearest. / Путь до момента наибольшего сближения. */
-  lead: 0.36,
-  /** Progress after the planet is nearest. / Путь после момента наибольшего сближения. */
+  /** How far the planet drifts back after the ship reaches it. / Как далеко планета отходит назад, когда корабль её достиг. */
+  departDistance: 84,
+  /** Progress before the planet is nearest. Long enough to see it coming and steer. / Путь до сближения. Достаточно длинный, чтобы планету было видно заранее и можно было отвернуть. */
+  lead: 4.2,
+  /** Progress span of the retreat curve. The clock plays it over `retreatDuration`. / Длина кривой отхода. Часы проигрывают её за `retreatDuration`. */
   trail: 0.22,
 };
 
 /**
  * Planets start after the sun pass and then repeat along the flight.
- * Spacing is longer than the flyby, so the sky stays empty between planets.
+ * Spacing is longer than the flyby and the retreat, so the sky stays empty between planets.
  * Планеты начинаются после пролёта солнца и дальше повторяются по пути.
- * Шаг длиннее пролёта, поэтому между планетами небо пустое.
+ * Шаг длиннее пролёта и отхода, поэтому между планетами небо пустое.
  */
 export const planetSchedule = {
   /** Gap after the sun encounter before the first planet is nearest. / Зазор после встречи с солнцем до ближайшей точки первой планеты. */
-  firstGap: 1,
-  spacing: 1.6,
+  firstGap: 4.6,
+  spacing: 6,
 };
 
 /**
@@ -32,11 +33,14 @@ export const planetSchedule = {
  */
 export const planetLook = {
   baseScale: 6.8,
-  behindScale: 0.7,
-  fadeIn: 0.14,
-  fadeOut: 0.2,
+  /** Fraction of the flyby spent fading in, while the planet is still far. / Доля пролёта на появление, пока планета ещё далеко. */
+  fadeIn: 0.06,
+  /** Seconds the planet spends drifting back and fading after the ship reaches it. / Секунды, за которые планета отходит назад и гаснет, когда корабль её достиг. */
+  retreatDuration: 0.9,
   /** Size at the far point, as a fraction of the near scale. / Размер в дальней точке как доля ближнего масштаба. */
-  farScale: 0.42,
+  farScale: 0.08,
+  /** Fraction of the flyby over which the orbit widens from the planet's place. / Доля пролёта, за которую орбита раскрывается от места планеты. */
+  arrive: 0.9,
   maxBands: 7,
   maxHue: 0.92,
   maxScale: 2.35,
@@ -82,6 +86,38 @@ export const planetOrbit = {
 
 /** Sphere radius 1; the mesh scale comes from the flyby sample. / Радиус сферы 1; масштаб меша берётся из сэмпла пролёта. */
 export const planetSphere = [1, 64, 48] as [number, number, number];
+
+/**
+ * Soft glow around a generated planet. The sphere radius is 1, so the plane is a little wider than the disk.
+ * Мягкое свечение вокруг сгенерированной планеты. Радиус сферы 1, поэтому плоскость чуть шире диска.
+ */
+export const planetGlow = {
+  /** Width of the glow plane, in sphere radii. / Ширина плоскости свечения в радиусах сферы. */
+  size: 2.5,
+  /** Draws with the planet, before the ship. / Рисуется вместе с планетой, раньше корабля. */
+  renderOrder: 2,
+  /** Local shift toward the camera so the body does not cover the glow. / Сдвиг к камере, чтобы корпус не закрывал свечение. */
+  lift: 0.04,
+};
+
+/**
+ * Flat dusty rings around some planets. Radii are in sphere units, so 1 is the surface.
+ * Плоские пылевые кольца у части планет. Радиусы в радиусах сферы, 1 — поверхность.
+ */
+export const planetRing = {
+  /** Share of planets that receive rings. / Доля планет, у которых есть кольца. */
+  chance: 0.36,
+  /** Inner edge, just clear of the surface. / Внутренний край, чуть дальше поверхности. */
+  inner: 1.28,
+  minOuter: 1.75,
+  maxOuter: 2.2,
+  /** Tilt in radians, steep enough to read as a ring. / Наклон в радианах, достаточно крутой, чтобы кольцо читалось. */
+  minTilt: 0.55,
+  maxTilt: 1.15,
+  /** Width of the ring plane, in sphere radii. / Ширина плоскости кольца в радиусах сферы. */
+  size: 4.8,
+  renderOrder: 1,
+};
 
 /** Simultaneous planets. Slot 0 is the current one, slot 1 the next. / Одновременные планеты. Слот 0 — текущая, слот 1 — следующая. */
 export const planetSlots = [0, 1] as const;

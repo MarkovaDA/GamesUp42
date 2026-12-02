@@ -4,6 +4,8 @@ import { CoverPhase } from '@/modules/Scene/types';
 
 const coverHoldMs = 3000;
 const coverOpenMs = 1200;
+const coverFont = "700 16px 'Cinzel Decorative'";
+const coverFontWaitMs = 4000;
 
 const coverStyle = {
   '--cover-open-ms': `${coverOpenMs}ms`,
@@ -11,19 +13,59 @@ const coverStyle = {
 
 /**
  * Title cover: a black screen with Galaxy in a decorative face.
- * The word drops into place, then the screen splits and two curtains slide apart.
+ * The word stays hidden until that face has loaded, then drops into place.
+ * The screen splits and two curtains slide apart.
  * Заставка: чёрный экран и слово Galaxy декоративным шрифтом.
- * Слово падает на место, затем экран делится надвое и шторки разъезжаются.
+ * Надпись скрыта, пока шрифт не загрузился, затем падает на место.
+ * Экран делится надвое и шторки разъезжаются.
  */
 export function Cover({ onFinished }: { onFinished: () => void }) {
   const [phase, setPhase] = useState<CoverPhase>(CoverPhase.Hold);
+  const [fontReady, setFontReady] = useState(false);
   const onFinishedRef = useRef(onFinished);
   onFinishedRef.current = onFinished;
 
   useEffect(() => {
+    const fonts = document.fonts;
+
+    if (!fonts) {
+      setFontReady(true);
+      return;
+    }
+
+    let cancelled = false;
+    const reveal = () => {
+      if (!cancelled) {
+        setFontReady(true);
+      }
+    };
+    const giveUp = window.setTimeout(reveal, coverFontWaitMs);
+    const attempt = () => {
+      void fonts.load(coverFont).then(() => {
+        if (fonts.check(coverFont)) {
+          reveal();
+        }
+      });
+    };
+
+    fonts.addEventListener('loadingdone', attempt);
+    attempt();
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(giveUp);
+      fonts.removeEventListener('loadingdone', attempt);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!fontReady) {
+      return;
+    }
+
     const hold = window.setTimeout(() => setPhase(CoverPhase.Leaving), coverHoldMs);
     return () => window.clearTimeout(hold);
-  }, []);
+  }, [fontReady]);
 
   useEffect(() => {
     if (phase !== CoverPhase.Leaving) {
@@ -46,10 +88,10 @@ export function Cover({ onFinished }: { onFinished: () => void }) {
   return (
     <div className={open ? 'cover cover-open' : 'cover'} style={coverStyle}>
       <div className="cover-curtain cover-curtain-left">
-        <h1 className="cover-title">Galaxy</h1>
+        {fontReady ? <h1 className="cover-title">Galaxy</h1> : null}
       </div>
       <div className="cover-curtain cover-curtain-right" aria-hidden="true">
-        <span className="cover-title">Galaxy</span>
+        {fontReady ? <span className="cover-title">Galaxy</span> : null}
       </div>
     </div>
   );

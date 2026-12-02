@@ -149,4 +149,48 @@ describe('FlightMotionService', () => {
     expect(service.burning).toBe(false);
     expect(service.burn).toBe(0);
   });
+
+  it('returns after a planet burn and ignores the planet still covering it', () => {
+    const service = createService();
+    service.coverHull();
+    expect(service.burning).toBe(true);
+    expect(service.returns).toBe(0);
+
+    let guard = 0;
+    while (service.returns === 0 && guard < 400) {
+      service.update(frame);
+      service.coverHull();
+      guard += 1;
+    }
+
+    expect(service.burning).toBe(false);
+    expect(service.burn).toBe(0);
+    expect(service.returns).toBe(1);
+
+    service.update(frame);
+    service.coverHull();
+    expect(service.burning).toBe(false);
+
+    service.update(frame);
+    service.update(frame);
+    service.coverHull();
+    expect(service.burning).toBe(true);
+  });
+
+  it('returns after flying through the sun and leaves the sun passage behind', () => {
+    const service = createService();
+    service.resolvePassage(true);
+    expect(service.burning).toBe(true);
+
+    let guard = 0;
+    while (service.returns === 0 && guard < 400) {
+      service.update(frame);
+      guard += 1;
+    }
+
+    expect(service.burning).toBe(false);
+    expect(service.burn).toBe(0);
+    expect(service.returns).toBe(1);
+    expect(service.passage).toBe('through');
+  });
 });

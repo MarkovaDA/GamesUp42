@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { flightMotion } from '@/modules/SpaceShip/services';
+import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
 import {
   EditableTag,
   HullKey,
@@ -76,6 +76,7 @@ function isEditableTarget(target: EventTarget | null) {
  * Все клавиши отпускаются, когда вкладка скрыта.
  */
 export function useShipControls(): ShipControls {
+  const flightMotion = useFlightMotion();
   const held = useRef<HeldControls>({ ...releasedControls });
   const shift = useRef(false);
 
@@ -148,7 +149,7 @@ export function useShipControls(): ShipControls {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       release();
     };
-  }, []);
+  }, [flightMotion]);
 
   return { held, shift };
 }

@@ -1,5 +1,11 @@
 export const spaceShipAppear = {
   duration: 1.4,
+  /**
+   * Screen offset where a new chance starts, below the frame, then climbs to the station.
+   * Смещение кадра, откуда новый шанс начинает подъём снизу, и дальше идёт к станции.
+   */
+  riseFrom: -1.7,
+  riseDuration: 1.8,
 };
 
 export const spaceShipView = {

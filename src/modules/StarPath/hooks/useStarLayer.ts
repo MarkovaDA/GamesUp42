@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import { Vector3, type Points, type ShaderMaterial } from 'three';
 import { flightMotionConfig } from '@/modules/SpaceShip/config';
-import { flightMotion } from '@/modules/SpaceShip/services';
+import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
 import { createStarFieldMaterial } from '@/modules/StarPath/materials';
 import type { StarLayerSpec } from '@/modules/StarPath/types';
 import { createStarFieldGeometry } from '@/modules/StarPath/utils';
@@ -20,6 +20,7 @@ import { wrap } from '@/shared/utils/math';
  * Ref-ы и готовые geometry/material для узла `<points>`.
  */
 export function useStarLayer(layer: StarLayerSpec) {
+  const flightMotion = useFlightMotion();
   const pointsRef = useRef<Points>(null);
   const materialRef = useRef<ShaderMaterial>(null);
   const geometry = useMemo(

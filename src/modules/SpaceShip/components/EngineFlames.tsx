@@ -6,7 +6,7 @@ import {
   engineFlameVertexShader,
 } from '@/assets/shaders/engineFlameShader';
 import { engineFlame } from '@/modules/SpaceShip/constants';
-import { flightMotion } from '@/modules/SpaceShip/services';
+import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
 import { sampleHullBurn } from '@/modules/SpaceShip/utils';
 
 /**
@@ -14,6 +14,7 @@ import { sampleHullBurn } from '@/modules/SpaceShip/utils';
  * Два нарисованных язычка на голубых соплах. Едут с корпусом и вытягиваются от тяги.
  */
 export function EngineFlames() {
+  const flightMotion = useFlightMotion();
   const flamesRef = useRef<Array<Group | null>>([]);
   const geometry = useMemo(
     () => new ConeGeometry(engineFlame.radius, engineFlame.length, 40, 1, true),

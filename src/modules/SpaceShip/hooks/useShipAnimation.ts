@@ -8,7 +8,7 @@ import {
   spaceShipView,
 } from '@/modules/SpaceShip/constants';
 import { flightMotionConfig } from '@/modules/SpaceShip/config';
-import { flightMotion } from '@/modules/SpaceShip/services';
+import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
 import { evaluateSunMeeting, phaseVisibility, sampleHullBurn } from '@/modules/SpaceShip/utils';
 import type { ShipAnimationOptions, SunAim } from '@/modules/SpaceShip/types';
 import { cameraView, parallaxEnabled } from '@/modules/Scene';
@@ -19,6 +19,8 @@ const TAU = Math.PI * 2;
 function createAnimationState() {
   return {
     elapsed: 0,
+    /** Last seen return count, so a new return replays the arrival. / Последний виденный счётчик возвратов, чтобы новый возврат снова проиграл появление. */
+    returns: 0,
     nose: new Vector3(),
     noseQuaternion: new Quaternion(),
     /** Free lasting roll from Shift, radians. / Свободный крен по Shift, в радианах. */
@@ -49,6 +51,7 @@ export function useShipAnimation({
   groupRef,
   setHull,
 }: ShipAnimationOptions) {
+  const flightMotion = useFlightMotion();
   const stateRef = useRef(createAnimationState());
   const aimRef = useRef<SunAim>({ x: 0, y: 0 });
 
@@ -65,9 +68,30 @@ export function useShipAnimation({
     const step = Math.min(delta, flightMotionConfig.maxStep);
     const encounter = flightMotion.encounter;
 
-    state.elapsed = Math.min(state.elapsed + delta, spaceShipAppear.duration);
-    const appear = state.elapsed / spaceShipAppear.duration;
-    const appearance = 1 - (1 - appear) ** 3;
+    flightMotion.setAccelerating(Boolean(held.up) && !spinMode);
+
+    if (state.returns !== flightMotion.returns) {
+      state.returns = flightMotion.returns;
+      state.elapsed = 0;
+      state.spinRoll = 0;
+      state.spinPitch = 0;
+      state.yaw = 0;
+      state.yawVelocity = 0;
+      aimRef.current.x = 0;
+      aimRef.current.y = 0;
+    }
+
+    // A return is a new chance: the whole ship climbs in from below the frame.
+    // Возвращение — новый шанс: целый корабль поднимается снизу кадра.
+    const returning = state.returns > 0;
+    const arriveDuration = returning ? spaceShipAppear.riseDuration : spaceShipAppear.duration;
+    state.elapsed = Math.min(state.elapsed + delta, arriveDuration);
+    const appear = state.elapsed / arriveDuration;
+    const eased = 1 - (1 - appear) ** 3;
+    const appearance = returning ? 1 : eased;
+    const stationY = returning
+      ? spaceShipAppear.riseFrom + (spaceShipView.offsetY - spaceShipAppear.riseFrom) * eased
+      : spaceShipView.offsetY;
     const flightPhase = parallaxEnabled ? flightMotion.phase : spaceShipView.fixedPhase;
     const visibility = phaseVisibility(flightPhase) * appearance;
 
@@ -116,7 +140,7 @@ export function useShipAnimation({
       size,
       spaceShipView.distance,
       spaceShipView.offsetX,
-      spaceShipView.offsetY,
+      stationY,
     );
 
     group.rotation.set(...spaceShipTransform.rotation);

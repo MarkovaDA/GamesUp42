@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { type Group, type Mesh, type SpriteMaterial } from 'three';
 import { cameraView } from '@/modules/Scene';
-import { flightMotion } from '@/modules/SpaceShip/services';
+import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
 import { SUN_SPIN } from '@/modules/SunPlanet/constants';
 import { coronaUniforms } from '@/modules/SunPlanet/materials';
 import { sampleSunApproach } from '@/modules/SunPlanet/utils/approach';
@@ -14,6 +14,7 @@ import { sampleSunApproach } from '@/modules/SunPlanet/utils/approach';
  * Мимо: уезжает сбоку мимо корабля и уходит назад.
  */
 export function useSunMotion() {
+  const flightMotion = useFlightMotion();
   const groupRef = useRef<Group>(null);
   const coronaRef = useRef<Mesh>(null);
   const sunMaterialRef = useRef<SpriteMaterial>(null);

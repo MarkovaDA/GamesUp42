@@ -1,4 +1,4 @@
-import { planetLook, planetOrbit, planetSchedule, planetView } from '@/modules/RandomPlanet/constants';
+import { planetLook, planetOrbit, planetRing, planetSchedule, planetView } from '@/modules/RandomPlanet/constants';
 import type { PlanetSpec } from '@/modules/RandomPlanet/types';
 import { lerp } from '@/shared/utils/math';
 
@@ -42,6 +42,11 @@ export function planetSpec(index: number, origin: number): PlanetSpec {
     orbit: hashUnit(index, 8) * Math.PI * 2,
     orbitDiameter: lerp(planetOrbit.minDiameter, planetOrbit.maxDiameter, hashUnit(index, 9)),
     orbitFlatten: lerp(planetOrbit.minFlatten, planetOrbit.maxFlatten, hashUnit(index, 10)),
+    ringOuter:
+      hashUnit(index, 16) < planetRing.chance
+        ? lerp(planetRing.minOuter, planetRing.maxOuter, hashUnit(index, 12))
+        : 0,
+    ringTilt: lerp(planetRing.minTilt, planetRing.maxTilt, hashUnit(index, 13)),
     scale: planetLook.baseScale * lerp(planetLook.minScale, planetLook.maxScale, hashUnit(index, 5)),
     seed: hashUnit(index, 6),
     slide: offsetX < 0 ? -1 : 1,

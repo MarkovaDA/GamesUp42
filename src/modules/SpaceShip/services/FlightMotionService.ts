@@ -25,8 +25,19 @@ export class FlightMotionService {
   private sunPassage: SunPassage = 'approach';
   /** Seconds the hull has been burning after a sun or planet hit. / Секунды, которые корпус горит после попадания в солнце или планету. */
   private burnElapsed = 0;
-  /** Latched when a planet disk covers the hull. / Фиксируется, когда диск планеты накрывает корпус. */
-  private hullIgnited = false;
+  /** The hull is burning and has not yet been restored. / Корпус горит и ещё не восстановлен. */
+  private hullBurning = false;
+  /** A planet disk covered the hull since the last step. / Диск планеты накрывал корпус с прошлого шага. */
+  private planetContact = false;
+  /**
+   * The hull has been clear of planets, so the next cover may burn it.
+   * Stays false while the ship is still inside the planet that just destroyed it.
+   * Корпус уже был свободен от планет, поэтому следующее накрытие может его сжечь.
+   * Остаётся ложью, пока корабль ещё внутри планеты, которая его только что уничтожила.
+   */
+  private contactClear = true;
+  /** Times the ship has come back after a sun or planet burn. / Сколько раз корабль вернулся после сгорания в солнце или планете. */
+  private returnsCount = 0;
   /** Screen-side the sun flies toward on a past pass (−1 left, +1 right). / Куда уходит солнце при пролёте мимо (−1 влево, +1 вправо). */
   private pastSlideSide = 0;
   private readonly speedMultiplier: number;
@@ -128,11 +139,19 @@ export class FlightMotionService {
   }
 
   /**
-   * True after the ship flies through the sun or a planet disk covers the hull.
-   * Истина, когда корабль прошёл сквозь солнце или диск планеты накрыл корпус.
+   * True while the hull is burning. Clears when the burn finishes and the ship returns.
+   * Истина, пока корпус горит. Сбрасывается, когда сгорание кончается и корабль возвращается.
    */
   get burning() {
-    return this.sunPassage === 'through' || this.hullIgnited;
+    return this.hullBurning;
+  }
+
+  /**
+   * How many times the ship has returned after a sun or planet burn.
+   * Сколько раз корабль возвращался после сгорания в солнце или планете.
+   */
+  get returns() {
+    return this.returnsCount;
   }
 
   /**
@@ -188,6 +207,7 @@ export class FlightMotionService {
     this.sunPassage = hits ? 'through' : 'past';
     if (hits) {
       this.pastSlideSide = 0;
+      this.ignite();
     } else if (missSide < 0) {
       this.pastSlideSide = 1;
     } else if (missSide > 0) {
@@ -204,7 +224,24 @@ export class FlightMotionService {
    * Запускает то же сгорание корпуса, что и попадание в солнце. Повторный вызов ничего не меняет.
    */
   ignite() {
-    this.hullIgnited = true;
+    this.hullBurning = true;
+  }
+
+  /**
+   * A planet disk covers the hull this frame. The first cover starts the burn.
+   * After the ship returns, further covers do nothing until that disk has moved off.
+   * Диск планеты накрывает корпус в этом кадре. Первое накрытие запускает сгорание.
+   * После возвращения корабля следующие накрытия ничего не делают, пока этот диск не уйдёт.
+   */
+  coverHull() {
+    this.planetContact = true;
+
+    if (!this.contactClear || this.burning) {
+      return;
+    }
+
+    this.contactClear = false;
+    this.ignite();
   }
 
   /**
@@ -217,8 +254,8 @@ export class FlightMotionService {
   }
 
   /**
-   * Restarts cruise, encounter, and sun passage from the beginning.
-   * Сбрасывает крейсер, встречу с солнцем и проход к началу.
+   * Restarts cruise, encounter, sun passage, and a planet burn from the beginning.
+   * Сбрасывает крейсер, встречу с солнцем, проход и сгорание в планете к началу.
    */
   reset() {
     this.accelerating = false;
@@ -228,7 +265,10 @@ export class FlightMotionService {
     this.sunPassage = 'approach';
     this.pastSlideSide = 0;
     this.burnElapsed = 0;
-    this.hullIgnited = false;
+    this.hullBurning = false;
+    this.planetContact = false;
+    this.contactClear = true;
+    this.returnsCount = 0;
     this.direction.x = 0;
     this.direction.y = 0;
     this.direction.z = -1;
@@ -278,5 +318,21 @@ export class FlightMotionService {
     if (this.burning) {
       this.burnElapsed = Math.min(hullBurn.duration, this.burnElapsed + step);
     }
+
+    let returned = false;
+
+    if (this.hullBurning && this.burnElapsed >= hullBurn.duration) {
+      this.hullBurning = false;
+      this.burnElapsed = 0;
+      this.returnsCount += 1;
+      this.contactClear = false;
+      returned = true;
+    }
+
+    if (!returned && !this.planetContact) {
+      this.contactClear = true;
+    }
+
+    this.planetContact = false;
   }
 }

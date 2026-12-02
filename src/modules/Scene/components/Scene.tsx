@@ -5,6 +5,7 @@ import { Suspense, useEffect, useRef } from 'react';
 import { FlightClock } from '@/modules/Scene/components/FlightClock';
 import { sceneCamera, sceneGl, sceneLights } from '@/modules/Scene/constants';
 import { ControlHints, SpaceShip } from '@/modules/SpaceShip';
+import { FlightMotionProvider } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
 import { useShipControls } from '@/modules/SpaceShip/hooks';
 import { RandomPlanet } from '@/modules/RandomPlanet';
 import { StarPath } from '@/modules/StarPath/StarPath';
@@ -17,6 +18,14 @@ import { SunPlanet } from '@/modules/SunPlanet/SunPlanet';
  * Рамка сама забирает фокус клавиатуры, поэтому корабль летит без клика.
  */
 export function Scene() {
+  return (
+    <FlightMotionProvider>
+      <SceneFrame />
+    </FlightMotionProvider>
+  );
+}
+
+function SceneFrame() {
   const frameRef = useRef<HTMLDivElement>(null);
   const controls = useShipControls();
 

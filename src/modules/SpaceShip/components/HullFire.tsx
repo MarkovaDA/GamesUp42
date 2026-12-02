@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { AdditiveBlending, ShaderMaterial, type Mesh } from 'three';
 import { hullBurnFragmentShader, hullBurnVertexShader } from '@/assets/shaders/hullBurnShader';
-import { flightMotion } from '@/modules/SpaceShip/services';
+import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
 import { sampleHullBurn } from '@/modules/SpaceShip/utils';
 
 /**
@@ -10,6 +10,7 @@ import { sampleHullBurn } from '@/modules/SpaceShip/utils';
  * Огненная оболочка вокруг корпуса после попадания в солнце или планету.
  */
 export function HullFire() {
+  const flightMotion = useFlightMotion();
   const meshRef = useRef<Mesh>(null);
   const material = useMemo(
     () =>

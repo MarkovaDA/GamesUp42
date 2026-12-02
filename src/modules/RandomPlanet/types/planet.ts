@@ -15,6 +15,10 @@ export type PlanetSpec = {
   orbitDiameter: number;
   /** Vertical diameter as a fraction of the horizontal one. / Вертикальный диаметр как доля горизонтального. */
   orbitFlatten: number;
+  /** Outer ring radius in sphere units. 0 means this planet has no rings. / Внешний радиус колец в радиусах сферы. 0 — колец нет. */
+  ringOuter: number;
+  /** Tilt of the rings in radians. / Наклон колец в радианах. */
+  ringTilt: number;
   scale: number;
   seed: number;
   /** Which way the planet walks the ellipse (−1 or +1). / В какую сторону планета идёт по эллипсу (−1 или +1). */

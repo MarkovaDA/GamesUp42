@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { flightMotion } from '@/modules/SpaceShip/services';
+import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
 
 /**
  * Advances the shared flight simulation by one step each frame.
@@ -13,6 +13,8 @@ import { flightMotion } from '@/modules/SpaceShip/services';
  * состояние текущего кадра. Вызывается один раз внутри `<Canvas>`.
  */
 export function useFlightSimulation() {
+  const flightMotion = useFlightMotion();
+
   useFrame((_, delta) => {
     flightMotion.update(delta);
   }, -1);
