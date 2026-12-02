@@ -8,7 +8,7 @@ import {
   spaceShipView,
 } from '@/modules/SpaceShip/constants';
 import { flightMotionConfig } from '@/modules/SpaceShip/config';
-import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
+import { useFlightMotion } from '@/modules/SpaceShip/providers';
 import { evaluateSunMeeting, phaseVisibility, sampleHullBurn } from '@/modules/SpaceShip/utils';
 import type { ShipAnimationOptions, SunAim } from '@/modules/SpaceShip/types';
 import { cameraView, parallaxEnabled } from '@/modules/Scene';

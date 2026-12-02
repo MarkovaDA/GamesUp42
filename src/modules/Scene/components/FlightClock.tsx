@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useFlightSimulation } from '@/modules/Scene/hooks';
-import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
+import { useFlightMotion } from '@/modules/SpaceShip/providers';
 
 /**
  * Scene-level flight tick and reset. Renders nothing.

@@ -5,7 +5,7 @@ import { Suspense, useEffect, useRef } from 'react';
 import { FlightClock } from '@/modules/Scene/components/FlightClock';
 import { deployUrl, sceneCamera, sceneGl, sceneLights } from '@/modules/Scene/constants';
 import { ControlHints, SpaceShip } from '@/modules/SpaceShip';
-import { FlightMotionProvider } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
+import { FlightMotionProvider } from '@/modules/SpaceShip/providers';
 import { useShipControls } from '@/modules/SpaceShip/hooks';
 import { RandomPlanet } from '@/modules/RandomPlanet';
 import { StarPath } from '@/modules/StarPath/StarPath';

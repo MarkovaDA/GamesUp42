@@ -6,7 +6,7 @@ import {
   engineFlameVertexShader,
 } from '@/assets/shaders/engineFlameShader';
 import { engineFlame } from '@/modules/SpaceShip/constants';
-import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
+import { useFlightMotion } from '@/modules/SpaceShip/providers';
 import { sampleHullBurn } from '@/modules/SpaceShip/utils';
 
 /**

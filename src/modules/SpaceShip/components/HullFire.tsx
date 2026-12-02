@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { AdditiveBlending, ShaderMaterial, type Mesh } from 'three';
 import { hullBurnFragmentShader, hullBurnVertexShader } from '@/assets/shaders/hullBurnShader';
-import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
+import { useFlightMotion } from '@/modules/SpaceShip/providers';
 import { sampleHullBurn } from '@/modules/SpaceShip/utils';
 
 /**

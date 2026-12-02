@@ -1,21 +1,9 @@
 import { useLoader } from '@react-three/fiber';
 import { useCallback, useMemo } from 'react';
-import { Box3, Color, Mesh, Vector3, type Material } from 'three';
+import { Box3, Color, Mesh, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import shipModelUrl from '@/modules/SpaceShip/model/spaceship.glb?url';
-
-type HullMaterial = Material & {
-  color?: Color;
-  emissive?: Color;
-  emissiveIntensity?: number;
-};
-
-type HullMaterialState = {
-  material: HullMaterial;
-  color: Color | null;
-  emissive: Color | null;
-  emissiveIntensity: number;
-};
+import type { HullMaterial, HullMaterialState } from '@/modules/SpaceShip/types';
 
 class HullMaterials {
   private readonly items: HullMaterialState[] = [];

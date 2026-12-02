@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
+import { useFlightMotion } from '@/modules/SpaceShip/providers';
 import {
   EditableTag,
   HullKey,

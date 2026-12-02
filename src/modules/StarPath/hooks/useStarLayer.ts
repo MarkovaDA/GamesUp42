@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import { Vector3, type Points, type ShaderMaterial } from 'three';
 import { flightMotionConfig } from '@/modules/SpaceShip/config';
-import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
+import { useFlightMotion } from '@/modules/SpaceShip/providers';
 import { createStarFieldMaterial } from '@/modules/StarPath/materials';
 import type { StarLayerSpec } from '@/modules/StarPath/types';
 import { createStarFieldGeometry } from '@/modules/StarPath/utils';

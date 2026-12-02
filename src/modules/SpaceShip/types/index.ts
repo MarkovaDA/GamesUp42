@@ -17,3 +17,4 @@ export type {
   SunMeetingDecision,
   SunPassage,
 } from '@/modules/SpaceShip/types/flight';
+export type { HullMaterial, HullMaterialState } from '@/modules/SpaceShip/types/model';

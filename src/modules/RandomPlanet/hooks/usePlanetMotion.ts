@@ -4,7 +4,7 @@ import { Quaternion, type Mesh, type PerspectiveCamera, type ShaderMaterial } fr
 import { cameraView } from '@/modules/Scene';
 import { flightMotionConfig } from '@/modules/SpaceShip/config';
 import { spaceShipView } from '@/modules/SpaceShip/constants';
-import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
+import { useFlightMotion } from '@/modules/SpaceShip/providers';
 import { sampleHullBurn } from '@/modules/SpaceShip/utils';
 import { planetLook, planetView } from '@/modules/RandomPlanet/constants';
 import type { PlanetSpec } from '@/modules/RandomPlanet/types';

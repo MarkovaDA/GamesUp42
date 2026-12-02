@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
+import { useFlightMotion } from '@/modules/SpaceShip/providers';
 
 /**
  * Advances the shared flight simulation by one step each frame.

@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { type Group, type Mesh, type SpriteMaterial } from 'three';
 import { cameraView } from '@/modules/Scene';
-import { useFlightMotion } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
+import { useFlightMotion } from '@/modules/SpaceShip/providers';
 import { SUN_SPIN } from '@/modules/SunPlanet/constants';
 import { coronaUniforms } from '@/modules/SunPlanet/materials';
 import { sampleSunApproach } from '@/modules/SunPlanet/utils/approach';
