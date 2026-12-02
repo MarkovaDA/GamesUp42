@@ -3,7 +3,7 @@ import '@/modules/Scene/components/Scene.css';
 
 import { Suspense, useEffect, useRef } from 'react';
 import { FlightClock } from '@/modules/Scene/components/FlightClock';
-import { sceneCamera, sceneGl, sceneLights } from '@/modules/Scene/constants';
+import { deployUrl, sceneCamera, sceneGl, sceneLights } from '@/modules/Scene/constants';
 import { ControlHints, SpaceShip } from '@/modules/SpaceShip';
 import { FlightMotionProvider } from '@/modules/SpaceShip/hooks/FlightMotionProvider';
 import { useShipControls } from '@/modules/SpaceShip/hooks';
@@ -59,6 +59,9 @@ function SceneFrame() {
   return (
     <div className="scene-frame" ref={frameRef} tabIndex={-1}>
       <ControlHints />
+      <a className="scene-deploy" href={deployUrl}>
+        {deployUrl}
+      </a>
       <Canvas className="scene" camera={sceneCamera} gl={sceneGl}>
         <ambientLight intensity={sceneLights.ambient} />
         <directionalLight
@@ -70,6 +73,8 @@ function SceneFrame() {
         <RandomPlanet />
         <Suspense fallback={null}>
           <SunPlanet />
+        </Suspense>
+        <Suspense fallback={null}>
           <SpaceShip controls={controls} />
         </Suspense>
       </Canvas>

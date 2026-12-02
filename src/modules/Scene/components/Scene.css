@@ -13,6 +13,18 @@
   outline: none;
 }
 
+.scene-deploy {
+  position: absolute;
+  z-index: 1;
+  right: 16px;
+  bottom: 12px;
+  color: rgba(231, 238, 255, 0.78);
+  font-family: system-ui, 'Segoe UI', sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;

@@ -13,6 +13,9 @@ export const sceneLights = {
   sunIntensity: 2.2,
 };
 
+/** Public deploy of this game. / Публичный адрес этой игры. */
+export const deployUrl = 'https://markovada.github.io/GamesUp42/';
+
 /**
  * Depth parallax for star layers and ship cycle fade.
  * Off: stars share one scroll speed; ship uses `spaceShipView.fixedPhase` for opacity.
