@@ -7,7 +7,7 @@ import { createStarFieldMaterial } from '@/modules/StarPath/materials';
 import type { StarLayerSpec } from '@/modules/StarPath/types';
 import { createStarFieldGeometry } from '@/modules/StarPath/utils';
 import { parallaxEnabled } from '@/modules/Scene';
-import { wrap } from '@/utils/math';
+import { wrap } from '@/shared/utils/math';
 
 /**
  * Builds one star shell and scrolls it forever against the ship's heading.

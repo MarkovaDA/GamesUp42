@@ -1,4 +1,4 @@
-import { smoothStep } from '@/utils/math';
+import { smoothStep } from '@/shared/utils/math';
 
 /**
  * Hull opacity over one flight cycle: fades in at the start and fades out at the end.

@@ -9,10 +9,10 @@ import {
 } from '@/modules/SpaceShip/constants';
 import { flightMotionConfig } from '@/modules/SpaceShip/config';
 import { flightMotion } from '@/modules/SpaceShip/services';
-import { evaluateSunMeeting, phaseVisibility } from '@/modules/SpaceShip/utils';
+import { evaluateSunMeeting, phaseVisibility, sampleHullBurn } from '@/modules/SpaceShip/utils';
 import type { ShipAnimationOptions, SunAim } from '@/modules/SpaceShip/types';
 import { cameraView, parallaxEnabled } from '@/modules/Scene';
-import { clampUnit, wrap } from '@/utils/math';
+import { clampUnit, wrap } from '@/shared/utils/math';
 
 const TAU = Math.PI * 2;
 
@@ -47,7 +47,7 @@ export function useShipAnimation({
   attitudeRef,
   controls,
   groupRef,
-  setOpacity,
+  setHull,
 }: ShipAnimationOptions) {
   const stateRef = useRef(createAnimationState());
   const aimRef = useRef<SunAim>({ x: 0, y: 0 });
@@ -134,8 +134,10 @@ export function useShipAnimation({
 
     flightMotion.setHeading(state.nose.x, state.nose.y, state.nose.z);
 
-    group.scale.setScalar(spaceShipTransform.scale * appearance);
+    const burn = sampleHullBurn(flightMotion.passage === 'through' ? flightMotion.burn : null);
+    const collapse = 1 - (1 - burn.hull) * 0.35;
+    group.scale.setScalar(spaceShipTransform.scale * appearance * collapse);
 
-    setOpacity(visibility);
+    setHull(visibility * burn.hull, burn.heat);
   });
 }

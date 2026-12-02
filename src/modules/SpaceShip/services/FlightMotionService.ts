@@ -1,10 +1,11 @@
+import { hullBurn } from '@/modules/SpaceShip/constants';
 import type {
   FlightHeading,
   FlightMotionConfig,
   MutableFlightHeading,
   SunPassage,
 } from '@/modules/SpaceShip/types';
-import { clamp01 } from '@/utils/math';
+import { clamp01 } from '@/shared/utils/math';
 
 /**
  * Shared flight state: speed, engine thrust, distance flown, heading,
@@ -22,6 +23,8 @@ export class FlightMotionService {
   private currentThrust = 0;
   private currentVelocity: number;
   private sunPassage: SunPassage = 'approach';
+  /** Seconds the hull has been burning after a sun hit. / Секунды, которые корпус горит после попадания в солнце. */
+  private burnElapsed = 0;
   /** Screen-side the sun flies toward on a past pass (−1 left, +1 right). / Куда уходит солнце при пролёте мимо (−1 влево, +1 вправо). */
   private pastSlideSide = 0;
   private readonly speedMultiplier: number;
@@ -115,6 +118,14 @@ export class FlightMotionService {
   }
 
   /**
+   * Burn progress after a sun hit, from 0 to 1. Stays 0 on a miss.
+   * Прогресс сгорания после попадания в солнце, от 0 до 1. При промахе остаётся 0.
+   */
+  get burn() {
+    return clamp01(this.burnElapsed / hullBurn.duration);
+  }
+
+  /**
    * Turns the boost on or off. Turning it on gives an instant speed kick,
    * so the ship reacts to the key press right away.
    * Включает или выключает ускорение. При включении скорость сразу получает толчок,
@@ -198,6 +209,7 @@ export class FlightMotionService {
     this.currentVelocity = this.config.cruiseSpeed;
     this.sunPassage = 'approach';
     this.pastSlideSide = 0;
+    this.burnElapsed = 0;
     this.direction.x = 0;
     this.direction.y = 0;
     this.direction.z = -1;
@@ -243,5 +255,9 @@ export class FlightMotionService {
 
     this.currentProgress +=
       (this.currentVelocity * this.speedMultiplier * step) / this.config.duration;
+
+    if (this.sunPassage === 'through') {
+      this.burnElapsed = Math.min(hullBurn.duration, this.burnElapsed + step);
+    }
   }
 }

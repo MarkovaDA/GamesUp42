@@ -1,6 +1,6 @@
 import { planetLook, planetView } from '@/modules/RandomPlanet/constants';
 import type { PlanetSample, PlanetSpec } from '@/modules/RandomPlanet/types';
-import { clamp01, lerp, smoothStep } from '@/utils/math';
+import { clamp01, lerp, smoothStep } from '@/shared/utils/math';
 
 /**
  * Approach: the planet comes closer and grows.

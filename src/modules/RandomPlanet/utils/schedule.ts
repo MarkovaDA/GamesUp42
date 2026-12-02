@@ -1,6 +1,6 @@
 import { planetLook, planetSchedule, planetView } from '@/modules/RandomPlanet/constants';
 import type { PlanetSpec } from '@/modules/RandomPlanet/types';
-import { lerp } from '@/utils/math';
+import { lerp } from '@/shared/utils/math';
 
 /**
  * Progress where the sun pass ends and the planet schedule begins.

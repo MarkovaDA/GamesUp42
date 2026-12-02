@@ -11,6 +11,7 @@ export type {
   AimPoint,
   FlightHeading,
   FlightMotionConfig,
+  HullBurnSample,
   MutableFlightHeading,
   SunAim,
   SunMeetingDecision,
