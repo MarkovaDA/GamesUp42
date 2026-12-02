@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { flightMotionConfig } from '@/modules/SpaceShip/config';
+import { hullBurn } from '@/modules/SpaceShip/constants';
 import { FlightMotionService } from '@/modules/SpaceShip/services/FlightMotionService';
 
 const frame = 1 / 60;
@@ -110,5 +111,23 @@ describe('FlightMotionService', () => {
     expect(service.passage).toBe('approach');
     expect(service.pastSide).toBe(0);
     expect(service.velocity).toBe(flightMotionConfig.cruiseSpeed);
+    expect(service.burn).toBe(0);
+  });
+
+  it('burns only after the ship hits the sun', () => {
+    const service = createService();
+    service.update(1);
+    expect(service.burn).toBe(0);
+
+    service.resolvePassage(false, 1);
+    service.update(1);
+    expect(service.burn).toBe(0);
+
+    const hit = createService();
+    hit.resolvePassage(true);
+    const steps = Math.round((hullBurn.duration * 0.5) / frame);
+    for (let i = 0; i < steps; i += 1) hit.update(frame);
+    expect(hit.burn).toBeGreaterThan(0.4);
+    expect(hit.burn).toBeLessThan(0.6);
   });
 });

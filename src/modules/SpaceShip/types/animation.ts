@@ -6,5 +6,5 @@ export type ShipAnimationOptions = {
   attitudeRef: RefObject<Group | null>;
   controls: ShipControls;
   groupRef: RefObject<Group | null>;
-  setOpacity: (opacity: number) => void;
+  setHull: (opacity: number, heat: number) => void;
 };

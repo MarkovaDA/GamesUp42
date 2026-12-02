@@ -7,6 +7,7 @@ import {
 } from '@/assets/shaders/engineFlameShader';
 import { engineFlame } from '@/modules/SpaceShip/constants';
 import { flightMotion } from '@/modules/SpaceShip/services';
+import { sampleHullBurn } from '@/modules/SpaceShip/utils';
 
 /**
  * Two drawn exhaust tongues on the blue nozzles. They follow the hull and stretch with thrust.
@@ -47,10 +48,13 @@ export function EngineFlames() {
   useFrame(({ clock }) => {
     material.uniforms.uTime.value = clock.elapsedTime;
     const thrust = flightMotion.thrust;
+    const burn = sampleHullBurn(flightMotion.passage === 'through' ? flightMotion.burn : null);
     const flicker = 0.9 + 0.1 * Math.sin(clock.elapsedTime * 34);
     const length =
-      (engineFlame.idleScale + thrust * (engineFlame.boostScale - engineFlame.idleScale)) * flicker;
-    const width = 1 + thrust * 0.22;
+      (engineFlame.idleScale + thrust * (engineFlame.boostScale - engineFlame.idleScale)) *
+      flicker *
+      burn.hull;
+    const width = (1 + thrust * 0.22) * Math.max(burn.hull, 0.001);
 
     for (const flame of flamesRef.current) {
       flame?.scale.set(length, width, width);

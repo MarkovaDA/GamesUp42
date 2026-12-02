@@ -23,16 +23,16 @@ export const spaceShipControl = {
   /** Shift+arrows spin rate: full turn in about 1.2s. / Скорость Spin по Shift: полный оборот ~1.2с. */
   attitudeSpin: 5.2,
   /**
-   * Nose yaw rate, radians per second. Full turn in about 0.75s.
-   * Previous turn was 4.6 rad/s with step 0.09 — restore those two to go back.
-   * Скорость рыскания носа, радианы в секунду. Полный оборот ~0.75с.
-   * Прежний поворот был 4.6 рад/с при шаге 0.09 — верни эти два числа, чтобы вернуться.
+   * Nose yaw rate, radians per second. Full turn in about 3s.
+   * Previous turn was 4.2 rad/s with step 0.07. The fast one was 8.4 rad/s, step 0.15, ease 0.85.
+   * Скорость рыскания носа, радианы в секунду. Полный оборот ~3с.
+   * Прошлый поворот был 4.2 рад/с при шаге 0.07. Быстрый — 8.4 рад/с, шаг 0.15, инерция 0.85.
    */
-  yawRate: 8.4,
+  yawRate: 2.1,
   /** Largest nose yaw in one frame, radians. / Наибольший поворот носа за один кадр, в радианах. */
-  yawStep: 0.15,
-  /** How gently yaw speed eases in and out, seconds. / Насколько мягко скорость рыскания набирается и гаснет, в секундах. */
-  yawEase: 0.85,
+  yawStep: 0.035,
+  /** How gently yaw speed eases in and out, seconds. Smaller means less coast after release. / Насколько мягко скорость рыскания набирается и гаснет, в секундах. Меньше — меньше инерция после отпускания. */
+  yawEase: 0.28,
   /** How fast left/right build lasting sun aim. / Как быстро влево/вправо набирают прицел на солнце. */
   aimRate: 3.2,
   /** Forward speed kick factor on a past pass. / Множитель толчка вперёд при пролёте мимо. */
@@ -43,6 +43,14 @@ export const spaceShipControl = {
    */
   aimSpreadX: 1.15,
   aimSpreadY: 0.9,
+};
+
+/**
+ * How long the hull takes to burn away after it hits the sun.
+ * Сколько корпус сгорает после попадания в солнце.
+ */
+export const hullBurn = {
+  duration: 2.6,
 };
 
 export const spaceShipTransform = {

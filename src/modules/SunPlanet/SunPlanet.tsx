@@ -1,6 +1,5 @@
-import { useLoader } from '@react-three/fiber';
-import { useMemo } from 'react';
-import { SRGBColorSpace, TextureLoader, type Texture } from 'three';
+import { useTexture } from '@/shared/hooks/useTexture';
+import { SUN_TEXTURE_URL } from '@/modules/SunPlanet/constants';
 import { useSunMotion } from '@/modules/SunPlanet/hooks';
 import {
   coronaMaterial,
@@ -10,11 +9,6 @@ import {
   sunSpriteMaterial,
 } from '@/modules/SunPlanet/materials';
 
-function prepareSunTexture(texture: Texture) {
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
-}
-
 /**
  * The sun grows on approach. Through: flares, then vanishes.
  * Past: slides aside past the ship and falls behind.
@@ -22,11 +16,7 @@ function prepareSunTexture(texture: Texture) {
  * Мимо: пролетает сбоку мимо корабля и уходит назад.
  */
 export function SunPlanet() {
-  const loadedTexture = useLoader(
-    TextureLoader,
-    `${import.meta.env.BASE_URL}sun.png?v=3`,
-  );
-  const sunTexture = useMemo(() => prepareSunTexture(loadedTexture), [loadedTexture]);
+  const sunTexture = useTexture(SUN_TEXTURE_URL);
   const { groupRef, coronaRef, sunMaterialRef } = useSunMotion();
 
   return (

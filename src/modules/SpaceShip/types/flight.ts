@@ -46,6 +46,16 @@ export type AimPoint = {
   y: number;
 };
 
+/** Hull look while it burns in the sun. / Вид корпуса, пока он сгорает в солнце. */
+export type HullBurnSample = {
+  /** 0 cool, 1 white-hot. / 0 холодный, 1 раскалённый добела. */
+  heat: number;
+  /** Remaining hull, 1 solid to 0 gone. / Оставшийся корпус, от 1 целого до 0. */
+  hull: number;
+  /** Fire shell strength. / Сила огненной оболочки. */
+  flame: number;
+};
+
 /** Result of checking aim against the sun at the meeting moment. / Результат проверки прицела по солнцу в момент встречи. */
 export type SunMeetingDecision = {
   hits: boolean;

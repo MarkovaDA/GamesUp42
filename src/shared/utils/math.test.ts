@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clamp01, clampUnit, lerp, smoothStep, wrap } from '@/utils/math';
+import { clamp01, clampUnit, lerp, smoothStep, wrap } from '@/shared/utils/math';
 
 describe('clamp01', () => {
   it('keeps values inside 0..1', () => {

@@ -1,25 +1,67 @@
 import { useLoader } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo } from 'react';
-import { Box3, Mesh, Vector3, type Material } from 'three';
+import { Box3, Color, Mesh, Vector3, type Material } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import shipModelUrl from '@/modules/SpaceShip/model/spaceship.glb?url';
 
-class HullMaterials {
-  private readonly items: Material[] = [];
+type HullMaterial = Material & {
+  color?: Color;
+  emissive?: Color;
+  emissiveIntensity?: number;
+};
 
-  add(material: Material) {
-    this.items.push(material);
+type HullMaterialState = {
+  material: HullMaterial;
+  color: Color | null;
+  emissive: Color | null;
+  emissiveIntensity: number;
+};
+
+class HullMaterials {
+  private readonly items: HullMaterialState[] = [];
+  private readonly char = new Color(0.05, 0.012, 0.008);
+  private readonly hot = new Color(1.2, 0.32, 0.04);
+  private readonly white = new Color(1.65, 0.92, 0.48);
+  private readonly glow = new Color();
+
+  add(material: HullMaterial) {
+    this.items.push({
+      material,
+      color: material.color ? material.color.clone() : null,
+      emissive: material.emissive ? material.emissive.clone() : null,
+      emissiveIntensity: material.emissiveIntensity ?? 0,
+    });
   }
 
   dispose() {
-    for (const material of this.items) {
-      material.dispose();
+    for (const item of this.items) {
+      item.material.dispose();
     }
   }
 
-  setOpacity(opacity: number) {
-    for (const material of this.items) {
+  /**
+   * Fades the hull and heats it. `heat` 0 restores the original colors.
+   * Гасит корпус и раскаляет его. `heat` 0 возвращает исходные цвета.
+   */
+  setHull(opacity: number, heat: number) {
+    this.glow.copy(this.hot).lerp(this.white, Math.min(1, heat * 1.35));
+
+    for (const item of this.items) {
+      const { material } = item;
       material.opacity = opacity;
+      material.depthWrite = opacity > 0.45;
+
+      if (item.color && material.color) {
+        material.color.copy(item.color).lerp(this.char, heat);
+      }
+
+      if (item.emissive && material.emissive) {
+        material.emissive.copy(item.emissive).lerp(this.glow, heat);
+      }
+
+      if (material.emissiveIntensity != null) {
+        material.emissiveIntensity = item.emissiveIntensity + heat * 4.5;
+      }
     }
   }
 }
@@ -35,8 +77,8 @@ class HullMaterials {
  * Материалы копируются, потому что загрузчик кеширует модель: изменение прозрачности
  * у оригиналов затронуло бы все остальные места, где используется этот файл.
  *
- * @returns The prepared model and `setOpacity` to fade the whole hull at once.
- * Подготовленная модель и `setOpacity`, чтобы менять прозрачность всего корпуса сразу.
+ * @returns The prepared model and `setHull` to fade and heat the whole hull at once.
+ * Подготовленная модель и `setHull`, чтобы сразу менять прозрачность и нагрев всего корпуса.
  */
 export function useShipModel() {
   const gltf = useLoader(GLTFLoader, shipModelUrl);
@@ -71,10 +113,10 @@ export function useShipModel() {
 
   useEffect(() => () => prepared.materials.dispose(), [prepared]);
 
-  const setOpacity = useCallback(
-    (opacity: number) => prepared.materials.setOpacity(opacity),
+  const setHull = useCallback(
+    (opacity: number, heat: number) => prepared.materials.setHull(opacity, heat),
     [prepared],
   );
 
-  return { model: prepared.model, setOpacity };
+  return { model: prepared.model, setHull };
 }

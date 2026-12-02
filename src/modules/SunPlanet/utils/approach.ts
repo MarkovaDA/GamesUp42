@@ -2,7 +2,7 @@ import { flightMotionConfig } from '@/modules/SpaceShip/config';
 import type { SunPassage } from '@/modules/SpaceShip/types';
 import { sunApproach, sunView } from '@/modules/SunPlanet/constants';
 import type { SunApproachSample } from '@/modules/SunPlanet/types';
-import { clamp01, lerp, smoothStep } from '@/utils/math';
+import { clamp01, lerp, smoothStep } from '@/shared/utils/math';
 
 /**
  * Approach: come closer and grow.
