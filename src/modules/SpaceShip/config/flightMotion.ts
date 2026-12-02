@@ -10,8 +10,8 @@ export const flightMotionConfig = {
   deceleration: 2.6,
   cruiseSpeed: 0.08,
   boostSpeed: 3.4,
-  boostAcceleration: 2.2,
-  boostKick: 0.15,
+  boostAcceleration: 2.8,
+  boostKick: 0.45,
   thrustRise: 2.2,
   thrustFall: 2.4,
   /** Distance flown for the whole sun pass; ~15s at cruise to dodge, faster with boost. / Путь на весь пролёт; ~15с на крейсере, чтобы успеть увернуться, быстрее с ускорением. */

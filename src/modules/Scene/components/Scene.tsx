@@ -59,7 +59,7 @@ function SceneFrame() {
   return (
     <div className="scene-frame" ref={frameRef} tabIndex={-1}>
       <ControlHints />
-      <a className="scene-deploy" href={deployUrl}>
+      <a className="scene-deploy" href={deployUrl} tabIndex={-1}>
         {deployUrl}
       </a>
       <Canvas className="scene" camera={sceneCamera} gl={sceneGl}>

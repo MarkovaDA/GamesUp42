@@ -20,7 +20,10 @@ export function samplePlanetApproach(progress: number, spec: PlanetSpec): Planet
   const drift = smoothStep(leave);
   const fadeOut = 1 - smoothStep(clamp01((leave - 0.2) / 0.8));
   const opacity = fadeIn * (reached ? fadeOut : 1);
-  const orbitIn = smoothStep(clamp01(shown / planetLook.arrive));
+  // `arrive` is a share of the closing stretch to the meeting, not of the whole flyby.
+  // `arrive` — доля участка сближения до встречи, а не всего пролёта.
+  const orbitSpan = meetT * planetLook.arrive;
+  const orbitIn = smoothStep(orbitSpan <= 0 ? 1 : clamp01(shown / orbitSpan));
   const place = planetOnEllipse(spec, shown, orbitIn);
 
   return {

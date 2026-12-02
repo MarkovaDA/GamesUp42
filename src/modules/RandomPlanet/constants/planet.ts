@@ -5,12 +5,12 @@
  * Lead и trail — отрезки пути `flightMotion.progress`.
  */
 export const planetView = {
-  distance: 480,
+  distance: 220,
   nearDistance: 56,
   /** How far the planet drifts back after the ship reaches it. / Как далеко планета отходит назад, когда корабль её достиг. */
   departDistance: 84,
-  /** Progress before the planet is nearest. Long enough to see it coming and steer. / Путь до сближения. Достаточно длинный, чтобы планету было видно заранее и можно было отвернуть. */
-  lead: 4.2,
+  /** Progress before the planet is nearest. / Путь до момента наибольшего сближения. */
+  lead: 0.36,
   /** Progress span of the retreat curve. The clock plays it over `retreatDuration`. / Длина кривой отхода. Часы проигрывают её за `retreatDuration`. */
   trail: 0.22,
 };
@@ -23,8 +23,8 @@ export const planetView = {
  */
 export const planetSchedule = {
   /** Gap after the sun encounter before the first planet is nearest. / Зазор после встречи с солнцем до ближайшей точки первой планеты. */
-  firstGap: 4.6,
-  spacing: 6,
+  firstGap: 1,
+  spacing: 1.6,
 };
 
 /**
@@ -34,11 +34,11 @@ export const planetSchedule = {
 export const planetLook = {
   baseScale: 6.8,
   /** Fraction of the flyby spent fading in, while the planet is still far. / Доля пролёта на появление, пока планета ещё далеко. */
-  fadeIn: 0.06,
+  fadeIn: 0.14,
   /** Seconds the planet spends drifting back and fading after the ship reaches it. / Секунды, за которые планета отходит назад и гаснет, когда корабль её достиг. */
   retreatDuration: 0.9,
   /** Size at the far point, as a fraction of the near scale. / Размер в дальней точке как доля ближнего масштаба. */
-  farScale: 0.08,
+  farScale: 0.42,
   /** Fraction of the flyby over which the orbit widens from the planet's place. / Доля пролёта, за которую орбита раскрывается от места планеты. */
   arrive: 0.9,
   maxBands: 7,
