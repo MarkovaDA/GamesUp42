@@ -177,7 +177,7 @@ describe('FlightMotionService', () => {
     expect(service.burning).toBe(true);
   });
 
-  it('returns after flying through the sun and leaves the sun passage behind', () => {
+  it('returns after flying through the sun and starts a new sun approach', () => {
     const service = createService();
     service.resolvePassage(true);
     expect(service.burning).toBe(true);
@@ -191,6 +191,8 @@ describe('FlightMotionService', () => {
     expect(service.burning).toBe(false);
     expect(service.burn).toBe(0);
     expect(service.returns).toBe(1);
-    expect(service.passage).toBe('through');
+    expect(service.passage).toBe('approach');
+    expect(service.encounter).toBe(0);
+    expect(service.pastSide).toBe(0);
   });
 });

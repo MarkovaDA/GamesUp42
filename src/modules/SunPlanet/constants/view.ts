@@ -5,7 +5,8 @@
  * Сквозь / мимо по-прежнему в пространстве прицела (центр = сквозь), не по этому углу.
  */
 export const sunView = {
-  distance: 320,
+  /** Far point — still readable in the upper-right from the first frames. / Дальняя точка — с первых кадров читается в правом верхнем углу. */
+  distance: 200,
   /** Near enough to feel big, small enough that a side aim clears the disk. / Близко, чтобы казалось крупным, но с бокового прицела диск можно обойти. */
   nearDistance: 72,
   behindDistance: 900,

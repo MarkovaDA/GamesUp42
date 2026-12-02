@@ -41,7 +41,8 @@ export class FlightMotionService {
   /** Screen-side the sun flies toward on a past pass (−1 left, +1 right). / Куда уходит солнце при пролёте мимо (−1 влево, +1 вправо). */
   private pastSlideSide = 0;
   private readonly speedMultiplier: number;
-  private readonly startProgress: number;
+  /** Progress where the current sun approach began. Moves forward after each return. / Путь, с которого началось текущее сближение с солнцем. Сдвигается вперёд после каждого возврата. */
+  private startProgress: number;
 
   /**
    * Starts at cruise speed, `startPhase` into the first flight cycle.
@@ -326,6 +327,11 @@ export class FlightMotionService {
       this.burnElapsed = 0;
       this.returnsCount += 1;
       this.contactClear = false;
+      // New chance: sun approaches again from far away.
+      // Новый шанс: солнце снова подходит издалека.
+      this.startProgress = this.currentProgress;
+      this.sunPassage = 'approach';
+      this.pastSlideSide = 0;
       returned = true;
     }
 
