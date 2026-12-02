@@ -9,11 +9,11 @@ import { clamp01 } from '@/shared/utils/math';
 
 /**
  * Shared flight state: speed, engine thrust, distance flown, heading,
- * and how the ship meets the sun (through or past).
- * The ship, the sun, and the star layers all read the same instance.
- * Общее состояние полёта: скорость, тяга двигателя, пройденный путь, направление
- * и как корабль встречается с солнцем (сквозь или мимо).
- * Корабль, солнце и слои звёзд читают один и тот же экземпляр.
+ * how the ship meets the sun (through or past), and whether the hull is burning.
+ * The ship, the sun, the planets, and the star layers all read the same instance.
+ * Общее состояние полёта: скорость, тяга двигателя, пройденный путь, направление,
+ * как корабль встречается с солнцем (сквозь или мимо) и горит ли корпус.
+ * Корабль, солнце, планеты и слои звёзд читают один и тот же экземпляр.
  */
 export class FlightMotionService {
   private accelerating = false;
@@ -23,8 +23,10 @@ export class FlightMotionService {
   private currentThrust = 0;
   private currentVelocity: number;
   private sunPassage: SunPassage = 'approach';
-  /** Seconds the hull has been burning after a sun hit. / Секунды, которые корпус горит после попадания в солнце. */
+  /** Seconds the hull has been burning after a sun or planet hit. / Секунды, которые корпус горит после попадания в солнце или планету. */
   private burnElapsed = 0;
+  /** Latched when a planet disk covers the hull. / Фиксируется, когда диск планеты накрывает корпус. */
+  private hullIgnited = false;
   /** Screen-side the sun flies toward on a past pass (−1 left, +1 right). / Куда уходит солнце при пролёте мимо (−1 влево, +1 вправо). */
   private pastSlideSide = 0;
   private readonly speedMultiplier: number;
@@ -118,11 +120,19 @@ export class FlightMotionService {
   }
 
   /**
-   * Burn progress after a sun hit, from 0 to 1. Stays 0 on a miss.
-   * Прогресс сгорания после попадания в солнце, от 0 до 1. При промахе остаётся 0.
+   * Burn progress after a sun or planet hit, from 0 to 1. Stays 0 until then.
+   * Прогресс сгорания после попадания в солнце или планету, от 0 до 1. До удара остаётся 0.
    */
   get burn() {
     return clamp01(this.burnElapsed / hullBurn.duration);
+  }
+
+  /**
+   * True after the ship flies through the sun or a planet disk covers the hull.
+   * Истина, когда корабль прошёл сквозь солнце или диск планеты накрыл корпус.
+   */
+  get burning() {
+    return this.sunPassage === 'through' || this.hullIgnited;
   }
 
   /**
@@ -190,6 +200,14 @@ export class FlightMotionService {
   }
 
   /**
+   * Starts the same hull burn a sun hit uses. A second call changes nothing.
+   * Запускает то же сгорание корпуса, что и попадание в солнце. Повторный вызов ничего не меняет.
+   */
+  ignite() {
+    this.hullIgnited = true;
+  }
+
+  /**
    * Instant forward speed kick — used when a past pass locks.
    * Мгновенный толчок вперёд — в момент фиксации пролёта мимо.
    */
@@ -210,6 +228,7 @@ export class FlightMotionService {
     this.sunPassage = 'approach';
     this.pastSlideSide = 0;
     this.burnElapsed = 0;
+    this.hullIgnited = false;
     this.direction.x = 0;
     this.direction.y = 0;
     this.direction.z = -1;
@@ -256,7 +275,7 @@ export class FlightMotionService {
     this.currentProgress +=
       (this.currentVelocity * this.speedMultiplier * step) / this.config.duration;
 
-    if (this.sunPassage === 'through') {
+    if (this.burning) {
       this.burnElapsed = Math.min(hullBurn.duration, this.burnElapsed + step);
     }
   }

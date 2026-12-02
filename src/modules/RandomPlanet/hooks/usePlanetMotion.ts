@@ -1,10 +1,16 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
-import type { Mesh, ShaderMaterial } from 'three';
+import type { Mesh, PerspectiveCamera, ShaderMaterial } from 'three';
 import { cameraView } from '@/modules/Scene';
 import { flightMotionConfig } from '@/modules/SpaceShip/config';
+import { spaceShipView } from '@/modules/SpaceShip/constants';
 import { flightMotion } from '@/modules/SpaceShip/services';
-import { samplePlanetApproach, planetForSlot, planetScheduleOrigin } from '@/modules/RandomPlanet/utils';
+import {
+  planetForSlot,
+  planetOverlapsShip,
+  planetScheduleOrigin,
+  samplePlanetApproach,
+} from '@/modules/RandomPlanet/utils';
 
 /**
  * Places one planet slot from the flight progress.
@@ -45,9 +51,20 @@ export function usePlanetMotion(slot: number) {
       planet.offsetX,
       planet.offsetY,
     );
-    
     mesh.scale.setScalar(planet.scale);
     mesh.rotation.y = clock.elapsedTime * spec.spin;
+
+    const perspective = camera as PerspectiveCamera;
+    if (
+      planetOverlapsShip(planet, {
+        aspect: size.width / Math.max(size.height, 1),
+        fov: perspective.fov,
+        shipOffsetX: spaceShipView.offsetX,
+        shipOffsetY: spaceShipView.offsetY,
+      })
+    ) {
+      flightMotion.ignite();
+    }
 
     const material = materialRef.current;
 

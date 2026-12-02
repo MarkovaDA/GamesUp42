@@ -6,8 +6,8 @@ import { flightMotion } from '@/modules/SpaceShip/services';
 import { sampleHullBurn } from '@/modules/SpaceShip/utils';
 
 /**
- * Fire shell that wraps the hull after it hits the sun.
- * Огненная оболочка вокруг корпуса после попадания в солнце.
+ * Fire shell that wraps the hull after it hits the sun or a planet.
+ * Огненная оболочка вокруг корпуса после попадания в солнце или планету.
  */
 export function HullFire() {
   const meshRef = useRef<Mesh>(null);
@@ -36,7 +36,7 @@ export function HullFire() {
       return;
     }
 
-    const burn = sampleHullBurn(flightMotion.passage === 'through' ? flightMotion.burn : null);
+    const burn = sampleHullBurn(flightMotion.burning ? flightMotion.burn : null);
     mesh.visible = burn.flame > 0.02;
     const pulse = 1 + Math.sin(clock.elapsedTime * 22) * 0.05 * burn.flame;
     const swell = (0.72 + burn.flame * 0.55) * pulse;

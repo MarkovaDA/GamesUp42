@@ -48,7 +48,7 @@ export function EngineFlames() {
   useFrame(({ clock }) => {
     material.uniforms.uTime.value = clock.elapsedTime;
     const thrust = flightMotion.thrust;
-    const burn = sampleHullBurn(flightMotion.passage === 'through' ? flightMotion.burn : null);
+    const burn = sampleHullBurn(flightMotion.burning ? flightMotion.burn : null);
     const flicker = 0.9 + 0.1 * Math.sin(clock.elapsedTime * 34);
     const length =
       (engineFlame.idleScale + thrust * (engineFlame.boostScale - engineFlame.idleScale)) *

@@ -50,8 +50,34 @@ export const planetLook = {
    */
   offsetX: 0.92,
   offsetY: 0.86,
-  /** How far the planet drifts aside by the end of the pass. / Насколько планета уходит в сторону к концу пролёта. */
-  pastSlide: 0.42,
+};
+
+/**
+ * When a close planet disk covers the hull, the ship burns.
+ * Когда близкий диск планеты накрывает корпус, корабль сгорает.
+ */
+export const planetHit = {
+  /** Multiple of the near distance; farther disks do not count as a hit. / Кратность ближней дистанции; более дальние диски не считаются ударом. */
+  nearSpan: 1.35,
+  /** Hull radius as a fraction of half the screen height. / Радиус корпуса как доля половины высоты кадра. */
+  shipRadius: 0.16,
+};
+
+/**
+ * Ellipse each planet travels during its flyby. The center is that planet's place in the frame.
+ * Эллипс, по которому планета идёт во время пролёта. Центр — её место в кадре.
+ */
+export const planetOrbit = {
+  /** Shortest ellipse diameter, in screen fractions. / Наименьший диаметр эллипса в долях кадра. */
+  minDiameter: 0.16,
+  /** Longest ellipse diameter, in screen fractions. / Наибольший диаметр эллипса в долях кадра. */
+  maxDiameter: 0.78,
+  /** Shortest vertical diameter as a fraction of the horizontal one. / Наименьшая вертикаль как доля горизонтали. */
+  minFlatten: 0.4,
+  /** Tallest vertical diameter as a fraction of the horizontal one. / Наибольшая вертикаль как доля горизонтали. */
+  maxFlatten: 1,
+  /** How many times the planet walks its ellipse during one flyby. / Сколько раз планета проходит свой эллипс за один пролёт. */
+  turns: 1,
 };
 
 /** Sphere radius 1; the mesh scale comes from the flyby sample. / Радиус сферы 1; масштаб меша берётся из сэмпла пролёта. */

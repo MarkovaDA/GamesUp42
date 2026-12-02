@@ -134,7 +134,7 @@ export function useShipAnimation({
 
     flightMotion.setHeading(state.nose.x, state.nose.y, state.nose.z);
 
-    const burn = sampleHullBurn(flightMotion.passage === 'through' ? flightMotion.burn : null);
+    const burn = sampleHullBurn(flightMotion.burning ? flightMotion.burn : null);
     const collapse = 1 - (1 - burn.hull) * 0.35;
     group.scale.setScalar(spaceShipTransform.scale * appearance * collapse);
 

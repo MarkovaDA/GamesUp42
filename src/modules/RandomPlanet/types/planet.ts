@@ -9,9 +9,15 @@ export type PlanetSpec = {
   meetAt: number;
   offsetX: number;
   offsetY: number;
+  /** Angle on the ellipse at the start of the flyby. / Угол на эллипсе в начале пролёта. */
+  orbit: number;
+  /** Horizontal ellipse diameter in screen fractions. / Горизонтальный диаметр эллипса в долях кадра. */
+  orbitDiameter: number;
+  /** Vertical diameter as a fraction of the horizontal one. / Вертикальный диаметр как доля горизонтального. */
+  orbitFlatten: number;
   scale: number;
   seed: number;
-  /** Screen side the planet leaves toward (−1 left, +1 right). / Куда планета уходит с экрана (−1 влево, +1 вправо). */
+  /** Which way the planet walks the ellipse (−1 or +1). / В какую сторону планета идёт по эллипсу (−1 или +1). */
   slide: number;
   spin: number;
 };
@@ -32,4 +38,15 @@ export type PlanetSample = {
 /** One mesh slot. Slot 0 is the nearer planet, slot 1 the one behind it. / Один слот меша. Слот 0 — ближняя планета, слот 1 — следующая. */
 export type PlanetBodyProps = {
   slot: number;
+};
+
+/**
+ * Camera and ship station used to test a planet disk against the hull.
+ * Камера и станция корабля для проверки диска планеты по корпусу.
+ */
+export type PlanetOverlapView = {
+  aspect: number;
+  fov: number;
+  shipOffsetX: number;
+  shipOffsetY: number;
 };

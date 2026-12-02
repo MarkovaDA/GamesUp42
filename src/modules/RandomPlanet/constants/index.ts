@@ -1,5 +1,7 @@
 export {
+  planetHit,
   planetLook,
+  planetOrbit,
   planetSchedule,
   planetSlots,
   planetSphere,

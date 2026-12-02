@@ -1,12 +1,12 @@
-import { planetLook, planetView } from '@/modules/RandomPlanet/constants';
+import { planetLook, planetOrbit, planetView } from '@/modules/RandomPlanet/constants';
 import type { PlanetSample, PlanetSpec } from '@/modules/RandomPlanet/types';
 import { clamp01, lerp, smoothStep } from '@/shared/utils/math';
 
 /**
- * Approach: the planet comes closer and grows.
- * Past the near point: it slides aside and falls behind.
- * Сближение: планета подходит ближе и растёт.
- * После ближайшей точки: уходит в сторону и остаётся сзади.
+ * Approach: the ellipse center comes closer and grows, then falls behind.
+ * The planet walks its own ellipse once during the pass. The diameter is that planet's.
+ * Сближение: центр эллипса подходит ближе и растёт, затем уходит назад.
+ * За пролёт планета один раз проходит свой эллипс. Диаметр принадлежит этой планете.
  */
 export function samplePlanetApproach(progress: number, spec: PlanetSpec): PlanetSample {
   const span = planetView.lead + planetView.trail;
@@ -20,13 +20,14 @@ export function samplePlanetApproach(progress: number, spec: PlanetSpec): Planet
   const fadeOut =
     1 - smoothStep(Math.max(0, (t - (1 - planetLook.fadeOut)) / planetLook.fadeOut));
   const opacity = fadeIn * fadeOut;
+  const place = planetOnEllipse(spec, t);
 
   if (closing) {
     return {
       distance: lerp(planetView.distance, planetView.nearDistance, grown),
       inFrame: opacity > 0.01,
-      offsetX: spec.offsetX,
-      offsetY: spec.offsetY,
+      offsetX: place.x,
+      offsetY: place.y,
       opacity,
       scale: lerp(spec.scale * planetLook.farScale, spec.scale, grown),
     };
@@ -35,9 +36,24 @@ export function samplePlanetApproach(progress: number, spec: PlanetSpec): Planet
   return {
     distance: lerp(planetView.nearDistance, planetView.behindDistance, recede),
     inFrame: opacity > 0.01,
-    offsetX: spec.offsetX + spec.slide * planetLook.pastSlide * recede,
-    offsetY: spec.offsetY + recede * spec.slide * 0.04,
+    offsetX: place.x,
+    offsetY: place.y,
     opacity,
     scale: lerp(spec.scale, spec.scale * planetLook.behindScale, recede),
+  };
+}
+
+/**
+ * Point on this planet's ellipse at flyby progress `t` (0…1). The frame place is the center.
+ * Точка эллипса этой планеты на прогрессе пролёта `t` (0…1). Место в кадре — центр.
+ */
+function planetOnEllipse(spec: PlanetSpec, t: number) {
+  const radiusX = spec.orbitDiameter / 2;
+  const radiusY = radiusX * spec.orbitFlatten;
+  const angle = spec.orbit + t * spec.slide * planetOrbit.turns * Math.PI * 2;
+
+  return {
+    x: spec.offsetX + Math.cos(angle) * radiusX,
+    y: spec.offsetY + Math.sin(angle) * radiusY,
   };
 }

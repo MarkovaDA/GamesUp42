@@ -129,5 +129,24 @@ describe('FlightMotionService', () => {
     for (let i = 0; i < steps; i += 1) hit.update(frame);
     expect(hit.burn).toBeGreaterThan(0.4);
     expect(hit.burn).toBeLessThan(0.6);
+    expect(hit.burning).toBe(true);
+  });
+
+  it('burns after a planet hit the same way as the sun', () => {
+    const service = createService();
+    expect(service.burning).toBe(false);
+
+    service.ignite();
+    const steps = Math.round((hullBurn.duration * 0.5) / frame);
+    for (let i = 0; i < steps; i += 1) service.update(frame);
+
+    expect(service.burning).toBe(true);
+    expect(service.burn).toBeGreaterThan(0.4);
+    expect(service.burn).toBeLessThan(0.6);
+    expect(service.passage).toBe('approach');
+
+    service.reset();
+    expect(service.burning).toBe(false);
+    expect(service.burn).toBe(0);
   });
 });

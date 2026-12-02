@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planetLook, planetSchedule, planetView } from '@/modules/RandomPlanet/constants';
+import { planetLook, planetOrbit, planetSchedule, planetView } from '@/modules/RandomPlanet/constants';
 import { planetForSlot, planetScheduleOrigin, planetSpec } from '@/modules/RandomPlanet/utils/schedule';
 
 describe('planet schedule', () => {
@@ -78,6 +78,42 @@ describe('planet schedule', () => {
     expect(planetForSlot(1, first.meetAt, origin)).toBeNull();
     expect(planetForSlot(0, between, origin)).toBeNull();
     expect(planetForSlot(1, between, origin)).toBeNull();
+  });
+
+  it('starts each planet at its own point on the orbit', () => {
+    const specs = Array.from({ length: 16 }, (_, index) => planetSpec(index, 0));
+    const phases = new Set(specs.map((spec) => spec.orbit.toFixed(4)));
+
+    for (const spec of specs) {
+      expect(spec.orbit).toBeGreaterThanOrEqual(0);
+      expect(spec.orbit).toBeLessThan(Math.PI * 2);
+    }
+
+    expect(phases.size).toBe(specs.length);
+  });
+
+  it('picks a different orbit diameter for each planet', () => {
+    const diameters = Array.from({ length: 12 }, (_, index) => planetSpec(index, 0).orbitDiameter);
+
+    for (const diameter of diameters) {
+      expect(diameter).toBeGreaterThanOrEqual(planetOrbit.minDiameter);
+      expect(diameter).toBeLessThanOrEqual(planetOrbit.maxDiameter);
+    }
+
+    const spread = Math.max(...diameters) - Math.min(...diameters);
+    expect(spread).toBeGreaterThan((planetOrbit.maxDiameter - planetOrbit.minDiameter) * 0.4);
+  });
+
+  it('gives each planet its own ellipse shape', () => {
+    const flats = Array.from({ length: 12 }, (_, index) => planetSpec(index, 0).orbitFlatten);
+
+    for (const flatten of flats) {
+      expect(flatten).toBeGreaterThanOrEqual(planetOrbit.minFlatten);
+      expect(flatten).toBeLessThanOrEqual(planetOrbit.maxFlatten);
+    }
+
+    const spread = Math.max(...flats) - Math.min(...flats);
+    expect(spread).toBeGreaterThan((planetOrbit.maxFlatten - planetOrbit.minFlatten) * 0.4);
   });
 
   it('picks a different size for each planet inside the range', () => {
