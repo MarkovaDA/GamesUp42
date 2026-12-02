@@ -1,32 +1,39 @@
-# React + TypeScript + Vite
+# Galaxy
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Игра на галактическую тему. Корабль летит сквозь межпланетное пространство к целевой звезде: между планетами, астероидами и метеоритами, обходя всё, что встаёт на пути.
 
-Currently, two official plugins are available:
+## О чём игра
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Корабль держит курс через космос. Впереди — звезда, до которой нужно добраться. По дороге небо заполняют планеты и метеориты: они пролетают мимо, перекрывают курс и заставляют менять направление.
 
-## React Compiler
+Задача — не столкнуться с планетой или метеоритом. Удар сжигает корпус: корабль вспыхивает и сгорает. После этого полёт начинается снова.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Путь можно наращивать сколько угодно уровней. В целом игра не кончается: полёт зациклен и идёт дальше, снова и снова.
 
-## Expanding the Oxlint configuration
+## В планах
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+Дальше появятся чёрные дыры. Они будут засасывать корабль: если подлететь слишком близко, тяга перетянет курс и корабль уйдёт внутрь.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Управление
+
+| Клавиши | Действие |
+| --- | --- |
+| `↑` | Ускорение |
+| `←` `→` | Поворот носа и прицел |
+| `Shift` + `↑` `↓` `←` `→` | Вращение корпуса |
+
+Подсказка по клавишам есть в левом верхнем углу сцены.
+
+## Запуск
+
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Сборка и проверка:
+
+```bash
+npm run build
+npm test
+```
