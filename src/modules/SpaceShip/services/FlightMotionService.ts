@@ -47,6 +47,8 @@ export class FlightMotionService {
   private readonly speedMultiplier: number;
   /** Progress where the current sun approach began. Moves forward after each return. / Путь, с которого началось текущее сближение с солнцем. Сдвигается вперёд после каждого возврата. */
   private startProgress: number;
+  /** Seconds since this chance began. Speed does not change it. / Секунды с начала этого шанса. Скорость на них не влияет. */
+  private chanceElapsed = 0;
 
   /**
    * Starts at cruise speed, `startPhase` into the first flight cycle.
@@ -73,6 +75,16 @@ export class FlightMotionService {
     return clamp01(
       (this.currentProgress - this.startProgress) / this.config.approachDistance,
     );
+  }
+
+  /**
+   * Seconds since this chance began. Keeps counting after the sun encounter ends.
+   * Boost does not shorten it.
+   * Секунды с начала этого шанса. Идут и после конца встречи с солнцем.
+   * Ускорение их не сокращает.
+   */
+  get chanceTime() {
+    return this.chanceElapsed;
   }
 
   /**
@@ -312,6 +324,7 @@ export class FlightMotionService {
     this.planetContact = false;
     this.contactClear = true;
     this.returnsCount = 0;
+    this.chanceElapsed = 0;
     this.direction.x = 0;
     this.direction.y = 0;
     this.direction.z = -1;
@@ -361,6 +374,7 @@ export class FlightMotionService {
 
     this.currentProgress +=
       (this.currentVelocity * this.speedMultiplier * step) / this.config.duration;
+    this.chanceElapsed += step;
 
     if (this.burning) {
       this.burnElapsed = Math.min(hullBurn.duration, this.burnElapsed + step);
@@ -388,8 +402,10 @@ export class FlightMotionService {
   }
 
   /**
-   * After a burn or a swallow: a new chance, sun and hole far away again.
-   * После сгорания или затягивания: новый шанс, солнце и дыра снова далеко.
+   * After a burn or a swallow: a new chance, the sun far away again.
+   * The hole's minute keeps running from when movement started.
+   * После сгорания или затягивания: новый шанс, солнце снова далеко.
+   * Минута дыры продолжает идти с начала движения.
    */
   private finishLoss() {
     this.hullBurning = false;

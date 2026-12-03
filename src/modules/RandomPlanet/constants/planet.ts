@@ -1,3 +1,5 @@
+import { sceneScale } from '@/modules/Scene/constants';
+
 /**
  * Where a planet sits in the frame while it flies by.
  * Lead and trail are distances along `flightMotion.progress`.
@@ -34,7 +36,7 @@ export const planetSchedule = {
  * Вид сгенерированной планеты. Scale — мировой размер в ближайшей точке.
  */
 export const planetLook = {
-  baseScale: 6.8,
+  baseScale: 6.8 * sceneScale,
   /** Fraction of the closing stretch spent fading in, while the planet is still a speck. / Доля сближения на появление, пока планета ещё точка. */
   fadeIn: 0.1,
   /** Seconds the planet spends drifting back and fading after the ship reaches it. / Секунды, за которые планета отходит назад и гаснет, когда корабль её достиг. */

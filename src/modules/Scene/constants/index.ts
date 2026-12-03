@@ -3,6 +3,14 @@ export const sceneCamera = {
   fov: 55,
 };
 
+/**
+ * Picture scale for the ship, sun, hole, planets, and stars.
+ * 0.5 draws them about half as large in the same frame.
+ * Масштаб картинки: корабль, солнце, дыра, планеты и звёзды.
+ * 0.5 рисует их примерно вдвое меньше в том же кадре.
+ */
+export const sceneScale = 0.5;
+
 export const sceneGl = {
   alpha: true,
 };

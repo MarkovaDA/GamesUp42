@@ -1,3 +1,5 @@
+import { sceneScale } from '@/modules/Scene/constants';
+
 export const spaceShipAppear = {
   duration: 1.4,
   /**
@@ -44,6 +46,11 @@ export const spaceShipControl = {
   /** Shift+arrows spin rate: full turn in about 1.2s. / Скорость Spin по Shift: полный оборот ~1.2с. */
   attitudeSpin: 5.2,
   /**
+   * Seconds the view takes to settle behind the tail after a turn.
+   * Секунды, за которые вид после манёвра снова садится в хвост.
+   */
+  chaseLag: 0.42,
+  /**
    * Nose yaw rate, radians per second. Full turn in about 3s.
    * Previous turn was 4.2 rad/s with step 0.07. The fast one was 8.4 rad/s, step 0.15, ease 0.85.
    * Скорость рыскания носа, радианы в секунду. Полный оборот ~3с.
@@ -84,7 +91,7 @@ export const hullSwallow = {
 
 export const spaceShipTransform = {
   rotation: [0, -Math.PI / 2, 0] as [number, number, number],
-  scale: 0.28,
+  scale: 0.28 * sceneScale,
 };
 
 /**

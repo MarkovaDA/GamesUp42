@@ -64,7 +64,7 @@ export function useStarLayer(layer: StarLayerSpec) {
 
     pointsRef.current.position.copy(camera.position);
     pointsRef.current.rotation.y = parallaxEnabled ? clock.elapsedTime * layer.spin : 0;
-  });
+  }, -1);
 
   return { pointsRef, materialRef, geometry, material };
 }

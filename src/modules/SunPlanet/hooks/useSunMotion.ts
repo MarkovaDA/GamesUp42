@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { type Group, type Mesh, type SpriteMaterial } from 'three';
 import { cameraView } from '@/modules/Scene';
+import { sceneScale } from '@/modules/Scene/constants';
 import { useFlightMotion } from '@/modules/SpaceShip/providers';
 import { SUN_SPIN } from '@/modules/SunPlanet/constants';
 import { coronaUniforms } from '@/modules/SunPlanet/materials';
@@ -39,7 +40,7 @@ export function useSunMotion() {
       sun.offsetY,
     );
 
-    groupRef.current.scale.setScalar(sun.scale);
+    groupRef.current.scale.setScalar(sun.scale * sceneScale);
     groupRef.current.visible = sun.inFrame;
 
     coronaUniforms.uTime.value = clock.elapsedTime;
@@ -54,7 +55,7 @@ export function useSunMotion() {
       sunMaterialRef.current.opacity = sun.opacity;
     }
 
-  });
+  }, -1);
 
   return { groupRef, coronaRef, sunMaterialRef };
 }

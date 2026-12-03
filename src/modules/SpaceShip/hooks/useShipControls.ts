@@ -63,10 +63,10 @@ function isEditableTarget(target: EventTarget | null) {
  * Управление кораблём с клавиатуры.
  *
  * - ArrowUp: accelerate. / Стрелка вверх: ускорение.
- * - ArrowLeft / ArrowRight: yaw through full circles and keep that heading; also build sun aim.
- *   Стрелки влево и вправо: рыскание полными оборотами с фиксацией курса и прицел на солнце.
- * - Shift + arrows: free full-turn hull spin (roll / pitch) either way; aim unchanged.
- *   Shift + стрелки: свободный полный оборот корпуса (крен / тангаж) в любую сторону; прицел не трогает.
+ * - ArrowLeft / ArrowRight: yaw, and build sun aim. The view follows back to the tail.
+ *   Стрелки влево и вправо: рыскание и прицел на солнце. Вид потом догоняет хвост.
+ * - Shift + arrows: spin the hull around its own axes. The turn stays.
+ *   Shift + стрелки: вращение корпуса вокруг своих осей. Поворот остаётся.
  *
  * Listening on the document, so the canvas does not need a click or focus.
  * Keys are ignored while typing in an input or holding Alt, Ctrl, or Meta.

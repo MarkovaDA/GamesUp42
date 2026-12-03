@@ -182,7 +182,7 @@ export function usePlanetMotion(slot: number) {
       ringMaterial.uniforms.uOuter.value = spec.ringOuter;
       ringMaterial.uniforms.uSeed.value = spec.seed;
     }
-  });
+  }, -1);
 
   return { glowMaterialRef, glowRef, materialRef, meshRef, ringMaterialRef, ringRef };
 }

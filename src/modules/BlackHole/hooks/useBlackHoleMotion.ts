@@ -22,7 +22,7 @@ export function useBlackHoleMotion() {
       return;
     }
 
-    const hole = sampleBlackHoleApproach(blackHoleEncounter(flightMotion.encounter));
+    const hole = sampleBlackHoleApproach(blackHoleEncounter(flightMotion.chanceTime));
 
     group.visible = hole.inFrame;
     cameraView.place(
@@ -43,7 +43,7 @@ export function useBlackHoleMotion() {
       materialRef.current.uniforms.uOpacity.value = hole.opacity;
       materialRef.current.uniforms.uTime.value = clock.elapsedTime;
     }
-  });
+  }, -1);
 
   return { groupRef, materialRef, portraitRef };
 }

@@ -3,11 +3,13 @@ import type { ShipSwallowSample } from '@/modules/BlackHole/types';
 import { clamp01, lerp, smoothStep } from '@/shared/utils/math';
 
 /**
- * Maps flight encounter 0…1 onto the hole's own approach 0…1.
- * Переводит прогресс встречи 0…1 в собственное сближение дыры 0…1.
+ * Maps seconds since this chance began onto the hole's approach 0…1.
+ * Stays at 0 through the long wait, then reaches 1 at the near point.
+ * Переводит секунды с начала шанса в сближение дыры 0…1.
+ * Держится на 0 всё долгое ожидание и доходит до 1 в ближней точке.
  */
-export function blackHoleEncounter(encounter: number) {
-  return clamp01((encounter - blackHoleView.enterAt) / blackHoleView.span);
+export function blackHoleEncounter(chanceTime: number) {
+  return clamp01((chanceTime - blackHoleView.enterAt) / blackHoleView.span);
 }
 
 /**
@@ -51,7 +53,7 @@ export function noseTouchesDisk(
   const dx = (noseX - holeX) * Math.max(aspect, 0.001);
   const dy = noseY - holeY;
 
-  return Math.hypot(dx, dy) <= Math.max(diskRadius, 0);
+  return Math.hypot(dx, dy) <= Math.max(diskRadius, 0) + 1e-5;
 }
 
 /**

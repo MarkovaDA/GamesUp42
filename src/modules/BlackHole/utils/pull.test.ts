@@ -26,7 +26,7 @@ describe('blackHoleEncounter', () => {
   it('stays at 0 until the hole enters and saturates at the near point', () => {
     expect(blackHoleEncounter(0)).toBe(0);
     expect(blackHoleEncounter(blackHoleView.enterAt)).toBe(0);
-    expect(blackHoleEncounter(1)).toBe(1);
+    expect(blackHoleEncounter(blackHoleView.enterAt + blackHoleView.span)).toBeCloseTo(1);
   });
 });
 

@@ -1,3 +1,5 @@
+import { sceneScale } from '@/modules/Scene/constants';
+
 /**
  * Where the black hole sits while it approaches.
  * Где стоит чёрная дыра во время сближения.
@@ -7,10 +9,18 @@ export const blackHoleView = {
   nearDistance: 52,
   offsetX: -0.36,
   offsetY: 0.22,
-  /** Flight encounter when the hole begins to enter. / Прогресс встречи, когда дыра начинает входить в кадр. */
-  enterAt: 0.05,
-  /** Encounter span from the first glimpse to the near point. / Длина встречи от первого появления до ближней точки. */
-  span: 0.7,
+  /**
+   * Seconds after movement starts before the hole begins to enter.
+   * Real time, so boost does not bring it sooner.
+   * Секунды после начала движения, до того как дыра начинает входить.
+   * Идёт по времени, поэтому ускорение не приближает её раньше.
+   */
+  enterAt: 60,
+  /**
+   * Seconds from the first glimpse to the near point.
+   * Секунды от первого появления до ближней точки.
+   */
+  span: 17,
 };
 
 /**
@@ -19,7 +29,7 @@ export const blackHoleView = {
  */
 export const blackHoleLook = {
   /** World scale at the near point. / Мировой масштаб в ближней точке. */
-  baseScale: 22,
+  baseScale: 22 * sceneScale,
   farScale: 0.4,
   /** Portrait plane in local units before group scale. / Плоскость портрета в локальных единицах до масштаба группы. */
   portrait: [1, 1] as [number, number],

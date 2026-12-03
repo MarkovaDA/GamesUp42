@@ -15,6 +15,24 @@ describe('FlightMotionService', () => {
     expect(service.velocity).toBe(flightMotionConfig.cruiseSpeed);
     expect(service.phase).toBeCloseTo(flightMotionConfig.startPhase);
     expect(service.encounter).toBe(0);
+    expect(service.chanceTime).toBe(0);
+  });
+
+  it('counts chance time in seconds and keeps it after a loss', () => {
+    const service = createService();
+    service.setAccelerating(true);
+    for (let i = 0; i < 60; i += 1) service.update(frame);
+
+    expect(service.chanceTime).toBeCloseTo(1);
+
+    service.ignite();
+    let guard = 0;
+    while (service.returns === 0 && guard < 400) {
+      service.update(frame);
+      guard += 1;
+    }
+
+    expect(service.chanceTime).toBeGreaterThan(hullBurn.duration);
   });
 
   it('reaches the sun when approachDistance has been flown', () => {
