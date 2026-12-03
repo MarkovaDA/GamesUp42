@@ -1,4 +1,4 @@
-import { hullBurn } from '@/modules/SpaceShip/constants';
+import { hullBurn, hullSwallow } from '@/modules/SpaceShip/constants';
 import type {
   FlightHeading,
   FlightMotionConfig,
@@ -27,6 +27,10 @@ export class FlightMotionService {
   private burnElapsed = 0;
   /** The hull is burning and has not yet been restored. / Корпус горит и ещё не восстановлен. */
   private hullBurning = false;
+  /** Seconds the hull has been falling into the black hole. / Секунды, которые корпус падает в чёрную дыру. */
+  private swallowElapsed = 0;
+  /** The hole has caught the hull and has not yet released a new chance. / Дыра поймала корпус и ещё не отпустила новый шанс. */
+  private hullSwallowing = false;
   /** A planet disk covered the hull since the last step. / Диск планеты накрывал корпус с прошлого шага. */
   private planetContact = false;
   /**
@@ -148,6 +152,22 @@ export class FlightMotionService {
   }
 
   /**
+   * Fall into the black hole, from 0 at the catch to 1 when the hull is gone.
+   * Падение в чёрную дыру: 0 в момент захвата, 1 когда корпус исчез.
+   */
+  get swallow() {
+    return clamp01(this.swallowElapsed / hullSwallow.duration);
+  }
+
+  /**
+   * True while the hole is hauling the hull in.
+   * Истина, пока дыра затягивает корпус.
+   */
+  get swallowing() {
+    return this.hullSwallowing;
+  }
+
+  /**
    * How many times the ship has returned after a sun or planet burn.
    * Сколько раз корабль возвращался после сгорания в солнце или планете.
    */
@@ -201,7 +221,7 @@ export class FlightMotionService {
    * Знак прицел − солнце по X при промахе (−1 / 0 / +1).
    */
   resolvePassage(hits: boolean, missSide = 0) {
-    if (this.sunPassage !== 'approach') {
+    if (this.sunPassage !== 'approach' || this.hullSwallowing) {
       return false;
     }
 
@@ -225,7 +245,27 @@ export class FlightMotionService {
    * Запускает то же сгорание корпуса, что и попадание в солнце. Повторный вызов ничего не меняет.
    */
   ignite() {
+    if (this.hullSwallowing) {
+      return;
+    }
+
     this.hullBurning = true;
+  }
+
+  /**
+   * The black hole catches the hull and commits the swallow.
+   * Ignored while the hull is already burning or already falling in.
+   * Чёрная дыра ловит корпус и начинает засасывание.
+   * Повторный вызов и вызов во время горения ничего не делают.
+   */
+  catchHull() {
+    if (this.hullSwallowing || this.hullBurning) {
+      return false;
+    }
+
+    this.hullSwallowing = true;
+    this.currentVelocity = Math.min(this.currentVelocity, this.config.cruiseSpeed);
+    return true;
   }
 
   /**
@@ -237,7 +277,7 @@ export class FlightMotionService {
   coverHull() {
     this.planetContact = true;
 
-    if (!this.contactClear || this.burning) {
+    if (!this.contactClear || this.burning || this.hullSwallowing) {
       return;
     }
 
@@ -267,6 +307,8 @@ export class FlightMotionService {
     this.pastSlideSide = 0;
     this.burnElapsed = 0;
     this.hullBurning = false;
+    this.swallowElapsed = 0;
+    this.hullSwallowing = false;
     this.planetContact = false;
     this.contactClear = true;
     this.returnsCount = 0;
@@ -294,7 +336,11 @@ export class FlightMotionService {
       ? this.config.boostAcceleration
       : this.config.cruiseAcceleration;
 
-    if (this.currentVelocity < targetSpeed) {
+    if (this.hullSwallowing) {
+      const trapped = this.config.cruiseSpeed * 0.2;
+      const drag = 1 - Math.exp(-8 * step);
+      this.currentVelocity += (trapped - this.currentVelocity) * drag;
+    } else if (this.currentVelocity < targetSpeed) {
       this.currentVelocity = Math.min(
         targetSpeed,
         this.currentVelocity + acceleration * step,
@@ -320,18 +366,17 @@ export class FlightMotionService {
       this.burnElapsed = Math.min(hullBurn.duration, this.burnElapsed + step);
     }
 
+    if (this.hullSwallowing) {
+      this.swallowElapsed = Math.min(hullSwallow.duration, this.swallowElapsed + step);
+    }
+
     let returned = false;
 
-    if (this.hullBurning && this.burnElapsed >= hullBurn.duration) {
-      this.hullBurning = false;
-      this.burnElapsed = 0;
-      this.returnsCount += 1;
-      this.contactClear = false;
-      // New chance: sun approaches again from far away.
-      // Новый шанс: солнце снова подходит издалека.
-      this.startProgress = this.currentProgress;
-      this.sunPassage = 'approach';
-      this.pastSlideSide = 0;
+    const burnedOut = this.hullBurning && this.burnElapsed >= hullBurn.duration;
+    const swallowed = this.hullSwallowing && this.swallowElapsed >= hullSwallow.duration;
+
+    if (burnedOut || swallowed) {
+      this.finishLoss();
       returned = true;
     }
 
@@ -340,5 +385,21 @@ export class FlightMotionService {
     }
 
     this.planetContact = false;
+  }
+
+  /**
+   * After a burn or a swallow: a new chance, sun and hole far away again.
+   * После сгорания или затягивания: новый шанс, солнце и дыра снова далеко.
+   */
+  private finishLoss() {
+    this.hullBurning = false;
+    this.burnElapsed = 0;
+    this.hullSwallowing = false;
+    this.swallowElapsed = 0;
+    this.returnsCount += 1;
+    this.contactClear = false;
+    this.startProgress = this.currentProgress;
+    this.sunPassage = 'approach';
+    this.pastSlideSide = 0;
   }
 }

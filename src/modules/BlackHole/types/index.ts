@@ -1,1 +1,1 @@
-export type { BlackHoleSample } from '@/modules/BlackHole/types/motion';
+export type { BlackHoleSample, ShipSwallowSample } from '@/modules/BlackHole/types/motion';

@@ -1,9 +1,20 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
-import { Quaternion, Vector3 } from 'three';
+import { Quaternion, Vector2, Vector3, type PerspectiveCamera } from 'three';
+import { blackHolePull } from '@/modules/BlackHole/constants';
+import {
+  blackHoleDiskRadius,
+  blackHoleEncounter,
+  blackHoleReachesStation,
+  noseTouchesDisk,
+  sampleBlackHoleApproach,
+  sampleShipPull,
+  sampleShipSwallow,
+} from '@/modules/BlackHole/utils';
 import {
   spaceShipAppear,
   spaceShipControl,
+  spaceShipHull,
   spaceShipTransform,
   spaceShipView,
 } from '@/modules/SpaceShip/constants';
@@ -22,7 +33,13 @@ function createAnimationState() {
     /** Last seen return count, so a new return replays the arrival. / Последний виденный счётчик возвратов, чтобы новый возврат снова проиграл появление. */
     returns: 0,
     nose: new Vector3(),
+    nosePoint: new Vector3(),
     noseQuaternion: new Quaternion(),
+    noseScreen: new Vector2(),
+    /** Ship pose where the nose met the disk. / Поза корабля, где нос коснулся диска. */
+    touch: { x: 0, y: 0, distance: spaceShipView.distance },
+    /** Seconds the hull has been sitting on the black center, or −1 before that. / Секунды, которые корпус стоит на чёрном центре, или −1 до этого. */
+    swallowHold: -1,
     /** Free lasting roll from Shift, radians. / Свободный крен по Shift, в радианах. */
     spinRoll: 0,
     /** Free lasting pitch from Shift, radians. / Свободный тангаж по Shift, в радианах. */
@@ -37,8 +54,10 @@ function createAnimationState() {
 /**
  * Animates the ship every frame: station place, nose yaw, Shift spin, heading.
  * Sun through / past is decided by `evaluateSunMeeting` from lasting aim.
+ * A close black hole tugs the hull, then swallows it after the nose has sat in the black center.
  * Каждый кадр анимирует корабль: станция, рыскание носа, Spin по Shift, курс.
  * Сквозь / мимо решает `evaluateSunMeeting` по постоянному прицелу.
+ * Близкая чёрная дыра тянет корпус и засасывает его, после того как нос постоял в чёрном центре.
  *
  * Must be called inside the react-three-fiber `<Canvas>`, together with
  * the scene flight clock that advances `flightMotion`.
@@ -111,16 +130,26 @@ export function useShipAnimation({
       aimRef.current.x = clampUnit(aimRef.current.x + moveX * aimStep);
     }
 
+    const approach = blackHoleEncounter(encounter);
+    const hole = sampleBlackHoleApproach(approach);
+
     const meeting = evaluateSunMeeting(
       encounter,
       flightMotion.passage,
       aimRef.current,
     );
-    if (meeting) {
+    // The hole takes a ship that sits in its well. The sun does not burn it first.
+    // Дыра забирает корабль, который стоит в её колодце. Солнце не сжигает его раньше.
+    const holeTakesShip = blackHoleReachesStation(
+      spaceShipView.offsetX,
+      spaceShipView.offsetY,
+      hole.offsetX,
+      hole.offsetY,
+    );
+    if (meeting && !flightMotion.swallowing && !holeTakesShip) {
       if (flightMotion.resolvePassage(meeting.hits, meeting.missSide) && !meeting.hits) {
         flightMotion.kickForward(spaceShipControl.dodgeBoost);
       }
-
     }
 
     // Without Shift: yaw eases up, coasts through full circles, and eases to a stop.
@@ -134,34 +163,118 @@ export function useShipAnimation({
     const yawStep = Math.min(Math.abs(yawDelta), spaceShipControl.yawStep);
     state.yaw = wrap(state.yaw + Math.sign(yawDelta) * yawStep, TAU);
 
-    cameraView.place(
-      group.position,
-      camera,
-      size,
-      spaceShipView.distance,
-      spaceShipView.offsetX,
-      stationY,
-    );
+    let fallPose =
+      appearance >= 1 && !flightMotion.burning
+        ? flightMotion.swallowing
+          ? sampleShipSwallow(
+              flightMotion.swallow,
+              state.touch.x,
+              state.touch.y,
+              state.touch.distance,
+              hole.offsetX,
+              hole.offsetY,
+              hole.distance,
+            )
+          : approach > blackHolePull.pullFrom
+            ? sampleShipPull(
+                approach,
+                spaceShipView.offsetX,
+                spaceShipView.offsetY,
+                hole.offsetX,
+                hole.offsetY,
+                spaceShipView.distance,
+              )
+            : null
+        : null;
 
-    group.rotation.set(...spaceShipTransform.rotation);
-    // Left key → nose left; right key → nose right.
-    // Влево — нос влево; вправо — нос вправо.
-    attitudeRef.current?.rotation.set(-state.spinRoll, state.yaw, -state.spinPitch);
-    attitudeRef.current?.updateWorldMatrix(true, false);
+    const burn = sampleHullBurn(flightMotion.burning ? flightMotion.burn : null);
+    const collapse = 1 - (1 - burn.hull) * 0.35;
+    const placeShip = (pose: typeof fallPose) => {
+      const tumble = pose?.spin ?? 0;
+      const stretch = pose?.stretch ?? 0;
+      const fall = pose?.scale ?? 1;
+
+      cameraView.place(
+        group.position,
+        camera,
+        size,
+        pose ? pose.distance : spaceShipView.distance,
+        pose ? pose.offsetX : spaceShipView.offsetX,
+        pose ? pose.offsetY : stationY,
+      );
+      group.rotation.set(...spaceShipTransform.rotation);
+      group.scale.setScalar(spaceShipTransform.scale * appearance * collapse * fall);
+      // Left key → nose left; right key → nose right.
+      // Влево — нос влево; вправо — нос вправо.
+      attitudeRef.current?.rotation.set(
+        -state.spinRoll - tumble,
+        state.yaw,
+        -state.spinPitch - tumble * 0.35,
+      );
+      attitudeRef.current?.scale.set(
+        1 + stretch,
+        1 - stretch * 0.42,
+        1 - stretch * 0.42,
+      );
+      attitudeRef.current?.updateWorldMatrix(true, false);
+    };
+
+    placeShip(fallPose);
+
+    const attitude = attitudeRef.current;
+
+    if (
+      attitude &&
+      fallPose &&
+      !flightMotion.swallowing &&
+      !flightMotion.burning &&
+      appearance >= 1
+    ) {
+      state.nosePoint.set(-spaceShipHull.nose * spaceShipHull.contact, 0, 0);
+      attitude.localToWorld(state.nosePoint);
+      cameraView.screenOffset(state.nosePoint, camera, size, state.noseScreen);
+      const aspect = size.width / Math.max(size.height, 1);
+      const disk = blackHoleDiskRadius(
+        hole.scale,
+        hole.distance,
+        (camera as PerspectiveCamera).fov,
+      );
+      const onCenter = noseTouchesDisk(
+        state.noseScreen.x,
+        state.noseScreen.y,
+        hole.offsetX,
+        hole.offsetY,
+        disk,
+        aspect,
+      );
+
+      state.swallowHold = onCenter ? Math.max(0, state.swallowHold) + step : -1;
+
+      if (state.swallowHold >= blackHolePull.swallowHold) {
+        state.touch.x = fallPose.offsetX;
+        state.touch.y = fallPose.offsetY;
+        state.touch.distance = fallPose.distance;
+        flightMotion.catchHull();
+        fallPose = sampleShipSwallow(
+          flightMotion.swallow,
+          state.touch.x,
+          state.touch.y,
+          state.touch.distance,
+          hole.offsetX,
+          hole.offsetY,
+          hole.distance,
+        );
+        placeShip(fallPose);
+      }
+    }
 
     state.nose.set(-1, 0, 0);
-    if (attitudeRef.current) {
-      state.nose.applyQuaternion(
-        attitudeRef.current.getWorldQuaternion(state.noseQuaternion),
-      );
+    if (attitude) {
+      state.nose.applyQuaternion(attitude.getWorldQuaternion(state.noseQuaternion));
     }
 
     flightMotion.setHeading(state.nose.x, state.nose.y, state.nose.z);
 
-    const burn = sampleHullBurn(flightMotion.burning ? flightMotion.burn : null);
-    const collapse = 1 - (1 - burn.hull) * 0.35;
-    group.scale.setScalar(spaceShipTransform.scale * appearance * collapse);
-
-    setHull(visibility * burn.hull, burn.heat);
+    setHull(visibility * burn.hull * (fallPose?.hull ?? 1), burn.heat);
   });
 }

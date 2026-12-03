@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { flightMotionConfig } from '@/modules/SpaceShip/config';
-import { hullBurn } from '@/modules/SpaceShip/constants';
+import { hullBurn, hullSwallow } from '@/modules/SpaceShip/constants';
 import { FlightMotionService } from '@/modules/SpaceShip/services/FlightMotionService';
 
 const frame = 1 / 60;
@@ -194,5 +194,43 @@ describe('FlightMotionService', () => {
     expect(service.passage).toBe('approach');
     expect(service.encounter).toBe(0);
     expect(service.pastSide).toBe(0);
+  });
+
+  it('hauls the hull into the hole, then starts a new chance', () => {
+    const service = createService();
+    expect(service.catchHull()).toBe(true);
+    expect(service.catchHull()).toBe(false);
+    expect(service.swallowing).toBe(true);
+    expect(service.ignite()).toBeUndefined();
+    expect(service.burning).toBe(false);
+    expect(service.resolvePassage(true)).toBe(false);
+
+    service.coverHull();
+    expect(service.burning).toBe(false);
+
+    const steps = Math.round((hullSwallow.duration * 0.5) / frame);
+    for (let i = 0; i < steps; i += 1) service.update(frame);
+    expect(service.swallow).toBeGreaterThan(0.4);
+    expect(service.swallow).toBeLessThan(0.6);
+
+    let guard = 0;
+    while (service.returns === 0 && guard < 400) {
+      service.update(frame);
+      guard += 1;
+    }
+
+    expect(service.swallowing).toBe(false);
+    expect(service.swallow).toBe(0);
+    expect(service.returns).toBe(1);
+    expect(service.encounter).toBe(0);
+    expect(service.passage).toBe('approach');
+  });
+
+  it('does not swallow a hull that is already burning', () => {
+    const service = createService();
+    service.ignite();
+    expect(service.catchHull()).toBe(false);
+    expect(service.swallowing).toBe(false);
+    expect(service.burning).toBe(true);
   });
 });

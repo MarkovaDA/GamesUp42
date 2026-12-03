@@ -8,6 +8,21 @@ export const spaceShipAppear = {
   riseDuration: 1.8,
 };
 
+/**
+ * Centered model units from the hull origin out to the nose, along local −X.
+ * Центрированные единицы модели от центра корпуса до носа, вдоль локальной −X.
+ */
+export const spaceShipHull = {
+  nose: 6.99,
+  /**
+   * Share of the nose length used for the swallow test.
+   * 0 waits until the hull center sits on the black core. The nose is already inside by then.
+   * Доля длины носа для проверки засасывания.
+   * 0 ждёт, пока центр корпуса встанет на чёрное ядро. Нос к этому моменту уже внутри.
+   */
+  contact: 0,
+};
+
 export const spaceShipView = {
   distance: 7,
   offsetX: 0,
@@ -57,6 +72,14 @@ export const spaceShipControl = {
  */
 export const hullBurn = {
   duration: 2.6,
+};
+
+/**
+ * How long the hull takes to fall into the black hole before the next chance.
+ * Сколько корпус падает в чёрную дыру до следующего шанса.
+ */
+export const hullSwallow = {
+  duration: 2.2,
 };
 
 export const spaceShipTransform = {

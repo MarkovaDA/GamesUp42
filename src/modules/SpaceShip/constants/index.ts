@@ -1,8 +1,10 @@
 export {
   engineFlame,
   hullBurn,
+  hullSwallow,
   spaceShipAppear,
   spaceShipControl,
+  spaceShipHull,
   spaceShipLives,
   spaceShipTransform,
   spaceShipView,

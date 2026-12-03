@@ -9,10 +9,10 @@ import {
 /**
  * Black hole as a camera-facing portrait: dark void and spiral arms.
  * Same framing idea as the sun sprite, so it fits the scene language.
- * Later it will pull the ship in if the hull gets too close.
+ * When the hole is close enough it hauls the ship in along an arc.
  * Чёрная дыра — портрет лицом к камере: тёмная пустота и спиральные рукава.
  * Тот же приём кадра, что у спрайта солнца, поэтому она ложится в язык сцены.
- * Позже будет засасывать корабль, если корпус подойдёт слишком близко.
+ * Когда дыра достаточно близко, она затягивает корабль по дуге.
  */
 export function BlackHole() {
   const uniforms = useMemo(() => createBlackHoleUniforms(), []);

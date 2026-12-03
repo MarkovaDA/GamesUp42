@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import type { Group, Mesh, ShaderMaterial } from 'three';
 import { cameraView } from '@/modules/Scene';
 import { useFlightMotion } from '@/modules/SpaceShip/providers';
-import { sampleBlackHoleApproach } from '@/modules/BlackHole/utils';
+import { blackHoleEncounter, sampleBlackHoleApproach } from '@/modules/BlackHole/utils';
 
 /**
  * Places the black-hole portrait in frame and keeps it camera-facing.
@@ -22,8 +22,7 @@ export function useBlackHoleMotion() {
       return;
     }
 
-    const progress = clampEncounter(flightMotion.encounter);
-    const hole = sampleBlackHoleApproach(progress);
+    const hole = sampleBlackHoleApproach(blackHoleEncounter(flightMotion.encounter));
 
     group.visible = hole.inFrame;
     cameraView.place(
@@ -47,8 +46,4 @@ export function useBlackHoleMotion() {
   });
 
   return { groupRef, materialRef, portraitRef };
-}
-
-function clampEncounter(encounter: number) {
-  return Math.min(1, Math.max(0, (encounter - 0.05) / 0.7));
 }

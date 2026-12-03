@@ -10,7 +10,7 @@ export function sampleBlackHoleApproach(progress: number): BlackHoleSample {
   const t = clamp01(progress);
   const grown = smoothStep(t);
   const near = smoothStep(clamp01((t - 0.55) / 0.45));
-  const pull = smoothStep(clamp01((t - 0.7) / 0.3));
+  const pull = smoothStep(clamp01((t - 0.4) / 0.4));
 
   return {
     distance: lerp(blackHoleView.distance, blackHoleView.nearDistance, grown),

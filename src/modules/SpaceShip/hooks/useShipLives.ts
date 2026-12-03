@@ -16,8 +16,11 @@ export function useShipLives() {
     let frame = 0;
 
     const tick = () => {
-      const spent = flightMotion.returns + (flightMotion.burning ? 1 : 0);
+      const spent =
+        flightMotion.returns + (flightMotion.burning || flightMotion.swallowing ? 1 : 0);
+      
       const next = Math.max(0, spaceShipLives.start - spent);
+      
       setLives((current) => (current === next ? current : next));
       frame = window.requestAnimationFrame(tick);
     };
