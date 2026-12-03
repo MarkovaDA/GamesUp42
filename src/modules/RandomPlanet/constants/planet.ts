@@ -23,8 +23,9 @@ export const planetView = {
  */
 export const planetSchedule = {
   /** Gap after the sun encounter before the first planet is nearest. / Зазор после встречи с солнцем до ближайшей точки первой планеты. */
-  firstGap: 1,
-  spacing: 1.6,
+  firstGap: 2.2,
+  /** Longer step → fewer planets along the flight. / Больше шаг — реже планеты по пути. */
+  spacing: 4.2,
 };
 
 /**

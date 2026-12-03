@@ -61,7 +61,7 @@ export const hullBurn = {
 
 export const spaceShipTransform = {
   rotation: [0, -Math.PI / 2, 0] as [number, number, number],
-  scale: 0.336,
+  scale: 0.28,
 };
 
 /**
