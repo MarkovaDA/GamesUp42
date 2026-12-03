@@ -131,6 +131,19 @@ describe('planet schedule', () => {
     }
   });
 
+  it('turns every planet slowly, either way', () => {
+    const specs = Array.from({ length: 24 }, (_, index) => planetSpec(index, 0));
+
+    for (const spec of specs) {
+      const spin = Math.abs(spec.spin);
+
+      expect(spin).toBeGreaterThanOrEqual(planetLook.minSpin);
+      expect(spin).toBeLessThanOrEqual(planetLook.maxSpin);
+    }
+
+    expect(new Set(specs.map((spec) => Math.sign(spec.spin))).size).toBe(2);
+  });
+
   it('picks a different size for each planet inside the range', () => {
     const min = planetLook.baseScale * planetLook.minScale;
     const max = planetLook.baseScale * planetLook.maxScale;

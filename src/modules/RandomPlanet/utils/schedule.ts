@@ -50,7 +50,9 @@ export function planetSpec(index: number, origin: number): PlanetSpec {
     scale: planetLook.baseScale * lerp(planetLook.minScale, planetLook.maxScale, hashUnit(index, 5)),
     seed: hashUnit(index, 6),
     slide: offsetX < 0 ? -1 : 1,
-    spin: lerp(-planetLook.maxSpin, planetLook.maxSpin, hashUnit(index, 7)),
+    spin:
+      (hashUnit(index, 7) < 0.5 ? -1 : 1) *
+      lerp(planetLook.minSpin, planetLook.maxSpin, hashUnit(index, 14)),
   };
 }
 

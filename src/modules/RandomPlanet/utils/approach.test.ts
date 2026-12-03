@@ -63,6 +63,20 @@ describe('samplePlanetApproach', () => {
     expect(later.opacity).toBeLessThan(1);
   });
 
+  it('is already solid while it is still far and small', () => {
+    const progress = spec.meetAt - planetView.lead * (1 - planetLook.fadeIn);
+    const sample = samplePlanetApproach(progress, spec);
+    const midway = samplePlanetApproach(spec.meetAt - planetView.lead * 0.45, spec);
+
+    expect(sample.opacity).toBeCloseTo(1);
+    expect(sample.distance).toBeGreaterThan((planetView.distance + planetView.nearDistance) / 2);
+    expect(sample.scale).toBeLessThan(spec.scale * 0.5);
+    expect(midway.opacity).toBeCloseTo(1);
+    expect(midway.distance).toBeGreaterThan(planetView.nearDistance);
+    expect(midway.scale).toBeGreaterThan(sample.scale);
+    expect(midway.scale).toBeLessThan(spec.scale);
+  });
+
   it('drifts back and fades after the ship reaches it', () => {
     const reached = samplePlanetApproach(spec.meetAt, spec);
     const leaving = samplePlanetApproach(spec.meetAt + planetView.trail * 0.45, spec);

@@ -3,9 +3,9 @@ import type { PlanetSample, PlanetSpec } from '@/modules/RandomPlanet/types';
 import { clamp01, lerp, smoothStep } from '@/shared/utils/math';
 
 /**
- * Approach: a speck appears far away at its place and grows in slowly, so the ship can turn.
+ * Approach: a speck sits far away at its place and closes across the whole lead, the way the sun does.
  * After the ship reaches it, the planet drifts a little farther and fades out.
- * Сближение: далеко на своём месте появляется точка и медленно подрастает, чтобы корабль успел отвернуть.
+ * Сближение: точка стоит далеко на своём месте и подходит весь путь, как солнце.
  * Когда корабль её достигает, планета чуть отходит назад и плавно гаснет.
  */
 export function samplePlanetApproach(progress: number, spec: PlanetSpec): PlanetSample {
@@ -14,9 +14,14 @@ export function samplePlanetApproach(progress: number, spec: PlanetSpec): Planet
   const meetT = planetView.lead / span;
   const reached = t >= meetT;
   const shown = Math.min(t, meetT);
-  const grown = smoothStep(meetT <= 0 ? 1 : clamp01(shown / meetT));
+  const approach = meetT <= 0 ? 1 : clamp01(shown / meetT);
+  // Distance and size move together across the whole lead, the same way the sun grows in.
+  // Дистанция и размер идут вместе весь путь, так же как подрастает солнце.
+  const grown = approach;
   const leave = clamp01((t - meetT) / Math.max(1 - meetT, 0.0001));
-  const fadeIn = smoothStep(Math.min(1, shown / planetLook.fadeIn));
+  const fadeIn = smoothStep(
+    planetLook.fadeIn <= 0 ? 1 : Math.min(1, approach / planetLook.fadeIn),
+  );
   const drift = smoothStep(leave);
   const fadeOut = 1 - smoothStep(clamp01((leave - 0.2) / 0.8));
   const opacity = fadeIn * (reached ? fadeOut : 1);

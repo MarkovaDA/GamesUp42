@@ -5,12 +5,13 @@
  * Lead и trail — отрезки пути `flightMotion.progress`.
  */
 export const planetView = {
-  distance: 220,
+  /** Far point, past the sun, so the planet starts as a speck. / Дальняя точка, дальше солнца, чтобы планета начиналась точкой. */
+  distance: 480,
   nearDistance: 56,
   /** How far the planet drifts back after the ship reaches it. / Как далеко планета отходит назад, когда корабль её достиг. */
   departDistance: 84,
-  /** Progress before the planet is nearest. / Путь до момента наибольшего сближения. */
-  lead: 0.36,
+  /** Progress before the planet is nearest. Long enough to come in like the sun. / Путь до наибольшего сближения. Достаточно длинный, чтобы подойти как солнце. */
+  lead: 1.05,
   /** Progress span of the retreat curve. The clock plays it over `retreatDuration`. / Длина кривой отхода. Часы проигрывают её за `retreatDuration`. */
   trail: 0.22,
 };
@@ -34,18 +35,21 @@ export const planetSchedule = {
  */
 export const planetLook = {
   baseScale: 6.8,
-  /** Fraction of the flyby spent fading in, while the planet is still far. / Доля пролёта на появление, пока планета ещё далеко. */
-  fadeIn: 0.14,
+  /** Fraction of the closing stretch spent fading in, while the planet is still a speck. / Доля сближения на появление, пока планета ещё точка. */
+  fadeIn: 0.1,
   /** Seconds the planet spends drifting back and fading after the ship reaches it. / Секунды, за которые планета отходит назад и гаснет, когда корабль её достиг. */
   retreatDuration: 0.9,
-  /** Size at the far point, as a fraction of the near scale. / Размер в дальней точке как доля ближнего масштаба. */
-  farScale: 0.42,
+  /** Size at the far point, as a fraction of the near scale. Small enough to read as a speck. / Размер в дальней точке как доля ближнего масштаба. Достаточно мелкий, чтобы читаться точкой. */
+  farScale: 0.08,
   /** Fraction of the flyby over which the orbit widens from the planet's place. / Доля пролёта, за которую орбита раскрывается от места планеты. */
   arrive: 0.9,
   maxBands: 7,
   maxHue: 0.92,
   maxScale: 2.35,
-  maxSpin: 0.35,
+  /** Fastest axial spin, radians per second. Slow, close to the sun. / Самое быстрое вращение вокруг оси, радианы в секунду. Медленное, близко к солнцу. */
+  maxSpin: 0.16,
+  /** Slowest axial spin. Every planet turns. / Самое медленное вращение вокруг оси. Вращается каждая планета. */
+  minSpin: 0.08,
   minBands: 3,
   minHue: 0.02,
   minScale: 0.45,
