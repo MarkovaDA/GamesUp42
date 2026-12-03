@@ -65,6 +65,14 @@ export const spaceShipTransform = {
 };
 
 /**
+ * Conditional lives shown on the control panel. One life drops when the hull starts burning.
+ * Условные жизни на панели управления. Одна жизнь снимается, когда корпус начинает гореть.
+ */
+export const spaceShipLives = {
+  start: 100,
+};
+
+/**
  * Exhaust tongues at the rear nozzles. Local +X is the tail.
  * Язычки выхлопа у задних сопел. Локальный +X — хвост.
  */

@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import '@/modules/SpaceShip/components/ControlHints.css';
+import { spaceShipLives } from '@/modules/SpaceShip/constants';
+import { useShipLives } from '@/modules/SpaceShip/hooks';
 
 /**
  * On-screen reminder of the ship controls, pinned to the top-left of the scene.
- * A side tab slides the panel in and out.
+ * A side tab slides the panel in and out. Shows remaining conditional lives.
  * Подсказка по управлению кораблём в левом верхнем углу сцены.
- * Боковая закладка задвигает и выдвигает панель.
+ * Боковая закладка задвигает и выдвигает панель. Показывает оставшиеся условные жизни.
  *
  * DOM overlay. The scene places it outside the WebGL canvas.
  * DOM-оверлей. Сцена ставит его снаружи холста WebGL.
  */
 export function ControlHints() {
   const [open, setOpen] = useState(true);
+  const lives = useShipLives();
 
   return (
     <div className={open ? 'control-hints control-hints-open' : 'control-hints'}>
@@ -23,6 +26,13 @@ export function ControlHints() {
         inert={!open}
       >
         <p className="control-hints-title">Controls</p>
+        <p className="control-hints-lives" aria-live="polite">
+          <span className="control-hints-lives-label">Lives</span>
+          <span className="control-hints-lives-value">
+            {lives}
+            <span className="control-hints-lives-total">/{spaceShipLives.start}</span>
+          </span>
+        </p>
         <ul>
           <li>
             <span className="control-hints-keys">
